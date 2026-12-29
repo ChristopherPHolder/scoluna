@@ -51,8 +51,8 @@ describe('MapView', () => {
     expect(map.at).toEqual({ x: 40, z: -40, zoom: MAX_ZOOM });
     map.jump({ zoom: 0.01 });
     expect(map.at.zoom).toBe(MIN_ZOOM);
-    // From high up the whole map is in view, so it stays near the middle.
-    expect(Math.abs(map.at.x)).toBeLessThan(10);
+    // From high up most of the map is in view, so it stops well before the edge at 40.
+    expect(Math.abs(map.at.x)).toBeLessThan(15);
   });
 
   it('flies there in time, and at once with calm motion', () => {

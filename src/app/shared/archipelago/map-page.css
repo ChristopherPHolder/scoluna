@@ -92,6 +92,7 @@
   position: relative;
   grid-area: 4 / 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   width: 100%;
   max-width: 640px;
@@ -217,6 +218,14 @@
   }
   .go .button {
     min-height: 48px;
+  }
+}
+/* The smallest phones: the names of the buttons take two lines. */
+@media (max-width: 350px) {
+  .go .button {
+    padding-inline: 6px;
+    line-height: 1.1;
+    white-space: normal;
   }
 }
 @media (prefers-reduced-motion: reduce) {

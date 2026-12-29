@@ -122,9 +122,47 @@
     0 4px 10px #0f3c5230;
   translate: -50% -60%;
 }
+/* A world's board: the farther away, the more it says. */
+.sign.is-world span {
+  max-width: 300px;
+  padding: 7px 20px 9px;
+  font-size: clamp(17px, calc(var(--size) * 0.95px), 24px);
+  line-height: 1.15;
+}
+:host(.is-far) .sign.is-world {
+  z-index: 1;
+}
 
+/* Looks like the search field it opens. */
+.find {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 250px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 4px 16px 4px 14px;
+  border: 2px solid var(--lagoon);
+  border-radius: var(--radius-button);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: start;
+  box-shadow: var(--shadow-float);
+  cursor: pointer;
+}
+.find ui-icon {
+  width: 22px;
+  height: 22px;
+}
 .together {
   margin-left: auto;
+}
+.worlds {
+  flex: 1 0 100%;
+  margin-inline: -16px;
 }
 /* Its picture is wider than an icon: it stays a pill where the others become round. */
 .ui-pill.together {
@@ -210,10 +248,35 @@
     margin-inline: -40px -16px;
     padding-inline: 40px 16px;
   }
+  .worlds {
+    --row-gutter: 40px;
+    margin-inline: -40px -16px;
+    /* The row ends in the middle of the sea here, so it fades out. */
+    mask-image: linear-gradient(to right, #000 calc(100% - 48px), #0000);
+  }
+}
+/* On a phone the search takes the place of the heading, which says no more than it. */
+@media (max-width: 540px) {
+  .title.is-hub {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .find {
+    flex: 1;
+    width: auto;
+    padding-inline: 12px;
+  }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   /* No room for the row of topics: the boards on the islands name them. */
-  .topics {
+  .topics,
+  .worlds {
     display: none;
   }
   .example {

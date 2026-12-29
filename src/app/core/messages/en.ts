@@ -81,8 +81,8 @@ export const en = {
   calmMotion: 'Calm motion',
   accessibilityHelp:
     'Calm motion stops the bouncing and drifting decorations in every game. Your device’s reduced-motion setting does this too. You can play with a keyboard or touch.',
-  numbersPreview: 'Numbers, counting, number bonds, and place value.',
-  tensPreview: 'Addition and mental addition shortcuts.',
+  numbersPreview: 'Counting, comparing, tens and ones, and really big numbers.',
+  tensPreview: 'Adding and taking away, up to 20 and up to 100.',
   home: 'Home',
   games: 'Games',
   allGames: 'All games',
@@ -129,8 +129,8 @@ export const en = {
   statisticsHelp:
     'Helps us see which games are played and where they get hard. No names and no tracking: this device is never recognised again.',
   missing: 'Mystery Castle',
-  numbers: 'Number Kingdom',
-  tens: 'Addition Island',
+  numbers: 'Numbers',
+  tens: 'Plus and minus',
   level: 'Find the missing number',
   caught: 'You’re caught up for now!',
   caughtText: 'You have mastered every adventure. Play any of them again whenever you like.',

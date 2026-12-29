@@ -50,10 +50,32 @@
       </section>
     }
   } @else {
+    <div class="sky">
+      <ui-search-field
+        [value]="query.text()"
+        [label]="f('find')"
+        [placeholder]="f('hint')"
+        [clearLabel]="f('clear')"
+        (valueChange)="query.type($event)"
+      />
+      <app-world-picker
+        clearable
+        [look]="query.narrowed() ? 'row' : 'planets'"
+        [worlds]="query.worlds()"
+        [picked]="query.world()"
+        (pickedChange)="pickWorld($event)"
+      />
+    </div>
+    <p class="status" role="status">{{ query.status() }}</p>
+    @if (query.searching()) {
+      <app-game-tiles [games]="query.games()" (picked)="openFound($event)" />
+    }
     @for (group of worlds(); track group.world.id) {
+      @let away = query.searching() || (query.world() !== null && query.world() !== group.world.id);
       <!-- The world id keeps old /worlds/:id links landing on that world. -->
       <h2
         class="world-name"
+        [hidden]="away"
         [id]="group.world.id"
         [style.--world-color]="group.world.color"
         [style.--world-ground]="group.world.ground"
@@ -62,7 +84,7 @@
           i.t(group.world.title)
         }}
       </h2>
-      <div class="shelf">
+      <div class="shelf" [hidden]="away">
         @for (game of group.games; track game.chapter.id) {
           @let chapter = game.chapter;
           @let open = opened().has(chapter.id);

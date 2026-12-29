@@ -21,6 +21,7 @@ export { PatternLock, patternWithDot } from './pattern-lock';
 export { PlayBar, type PlayBarScoreKind } from './play-bar';
 export { PaceChooser, type PaceIconContext, type PaceOption } from './pace-chooser';
 export { RewardBurst, type RewardBurstKind } from './reward-burst';
+export { SearchField } from './search-field';
 export { SoundToggle } from './sound-toggle';
 export { StarRating } from './star-rating';
 export { TimeFigure, type TimeFigureKind } from './time-figure';

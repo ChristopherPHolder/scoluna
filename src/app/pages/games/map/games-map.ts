@@ -36,8 +36,13 @@ import { levelLayout } from '../../../shared/archipelago/level-layout';
 import { MapGestures } from '../../../shared/archipelago/map-gestures';
 import { type MapKey, mapText } from './map-messages';
 import type { MapState } from '../../../shared/archipelago/map-scene';
-import { MapView } from '../../../shared/archipelago/map-view';
-import { boundsOf, worldIslands } from '../../../shared/archipelago/world-layout';
+import { MapView, PITCH } from '../../../shared/archipelago/map-view';
+import { boundsOf, type Region, worldMap } from '../../../shared/archipelago/world-layout';
+import { FindGames } from '../find/find-games';
+import { findText } from '../find/find-messages';
+import { GameFinder } from '../find/game-finder';
+import { WorldPicker } from '../find/world-picker';
+import { seaOf } from './seas';
 
 /** One island of the world map: a game, or one of the app's other places. */
 interface Place {
@@ -64,6 +69,8 @@ const DIVE = 420;
 const GLIDE = 0.75;
 /** Below this many pixels per unit the islands lie too close together for their names. */
 const FAR = 10.5;
+/** The book and the dragons lie together at the end of the map, without a name of their own. */
+const HOME = 'home';
 
 const loadWorld: WorldLoader<MapState> = () =>
   import('../../../shared/archipelago/map-world').then((m) => m.MapWorld);
@@ -80,7 +87,18 @@ const loadWorld: WorldLoader<MapState> = () =>
  */
 @Component({
   selector: 'app-games-map',
-  imports: [Emblem, Icon, MapGestures, RouterLink, StarRating, ThreeStage, Loader, TogetherPicture],
+  imports: [
+    Emblem,
+    GameFinder,
+    Icon,
+    MapGestures,
+    RouterLink,
+    StarRating,
+    ThreeStage,
+    Loader,
+    TogetherPicture,
+    WorldPicker,
+  ],
   templateUrl: './games-map.html',
   styleUrls: ['../../../shared/archipelago/map-page.css', './games-map.css'],
   host: { '[class.is-veiled]': 'diving() || waiting()', '(keydown.escape)': 'open() && back()' },
@@ -129,7 +147,19 @@ export class GamesMap {
     },
   ]);
   private readonly ids = this.places().map((place) => place.id);
-  private readonly islands = worldIslands(this.ids);
+  protected readonly finds = inject(FindGames);
+  private readonly map = worldMap([
+    ...this.finds.worlds().map(({ world, games }) => ({
+      id: world.id,
+      places: games.map((game) => game.chapter.id),
+    })),
+    { id: HOME, places: ['book', 'dragons'] },
+  ]);
+  private readonly islands = this.map.islands;
+  /** The boards that name the worlds, in the order of the map's regions. */
+  protected readonly boards = computed(() =>
+    this.finds.worlds().map(({ world }) => ({ id: world.id, name: this.i.t(world.title) })),
+  );
 
   /** The game whose level map the address asks for. */
   protected readonly open = computed<GameEntry | null>(() => {
@@ -154,7 +184,9 @@ export class GamesMap {
   protected readonly place = linkedSignal<string, number>({
     source: () => this.open()?.chapter.id ?? this.fragment() ?? '',
     computation: (id, previous) => {
-      const found = this.ids.indexOf(id);
+      // A world's id, from an old link or from coming back, means its first island.
+      const world = this.finds.worlds().find((entry) => entry.world.id === id);
+      const found = this.ids.indexOf(world?.games[0]?.chapter.id ?? id);
       if (found >= 0) return found;
       return previous?.value ?? Math.max(0, this.ids.indexOf(this.startingGame()));
     },
@@ -199,7 +231,14 @@ export class GamesMap {
     const layout = this.layout();
     const id = this.shownId();
     if (!layout || !id)
-      return { kind: 'world', key: 'world', ids: this.ids, islands: this.islands };
+      return {
+        kind: 'world',
+        key: 'world',
+        ids: this.ids,
+        islands: this.islands,
+        seas: this.map.regions.map((region) => ({ ...region, colour: seaOf(region.id) })),
+        lanes: this.map.lanes,
+      };
     const stars = this.bestStars();
     return { kind: 'levels', key: `${id} ${stars.join('')}`, id, layout, stars };
   });
@@ -217,8 +256,12 @@ export class GamesMap {
       ? layout.stones.flat().map(({ x, z }) => ({ x, y: TOP + 0.36, z }))
       : this.islands.map((island) => ({ x: island.x, y: TOP, z: island.z + island.rz * 1.02 }));
   });
-  private readonly signPoints = computed(
-    () => this.layout()?.signs.map(({ x, z }) => ({ x, y: TOP, z })) ?? [],
+  private readonly signPoints = computed(() =>
+    (this.layout()?.signs ?? this.map.regions.map((region) => region.sign)).map(({ x, z }) => ({
+      x,
+      y: TOP,
+      z,
+    })),
   );
 
   private readonly pages = inject(PagePreload);
@@ -401,6 +444,42 @@ export class GamesMap {
     this.remember(`/games#${this.ids[index]}`);
   }
 
+  /** The world the picked island belongs to; none for the book and the dragons. */
+  protected readonly world = computed(() => this.pickedPlace().game?.world.id ?? null);
+
+  /** Flies to a world: its first island is picked, and all of it comes into view. */
+  protected pickWorld(id: string | null) {
+    const region = this.map.regions.find((entry) => entry.id === id);
+    const first = this.finds.worlds().find(({ world }) => world.id === id)?.games[0];
+    if (!region || !first) return;
+    this.place.set(this.ids.indexOf(first.chapter.id));
+    this.remember(`/games#${id}`);
+    this.overlook(region);
+  }
+
+  /** As much of a world as fits, close enough to read the names of its islands. */
+  private overlook(region: Region) {
+    const box = this.box();
+    const { unit, at } = this.view;
+    const base = unit / at.zoom;
+    const wide = box ? box.width / (region.rx * 2) : base;
+    const high = box ? box.height / (region.rz * 2 * Math.sin(PITCH)) : base;
+    const zoom = Math.max(FAR + 0.3, Math.min(base, wide, high)) / base;
+    this.view.fly({ x: region.x, z: region.z, zoom }, this.still() ? 0 : GLIDE);
+  }
+
+  /** A game chosen in the finder: the map flies to its island. */
+  protected land(id: string) {
+    const index = this.ids.indexOf(id);
+    if (index < 0) return;
+    this.place.set(index);
+    this.glide();
+    this.remember(`/games#${id}`);
+    this.title().nativeElement.focus({ preventScroll: true });
+  }
+
+  protected readonly findLabel = computed(() => findText(this.i.locale(), 'find'));
+
   /** Picks a level's stone. */
   protected pickStone(index: number) {
     this.stone.set(index);
@@ -427,7 +506,12 @@ export class GamesMap {
     const spot = this.target();
     if (!spot) return;
     const zoom = Math.max(0.8, this.view.at.zoom);
-    this.view.fly({ ...spot, zoom }, this.calm() || !this.stage().ready() ? 0 : GLIDE);
+    this.view.fly({ ...spot, zoom }, this.still() ? 0 : GLIDE);
+  }
+
+  /** Whether the camera jumps instead of flying: nothing draws, or nothing should move. */
+  private still(): boolean {
+    return this.calm() || !this.stage().ready();
   }
 
   /** A button got the keyboard focus: bring it into view. */
@@ -452,7 +536,13 @@ export class GamesMap {
     const hit = (island: Island) =>
       reach(island, ground.x, ground.z) < 1.05 || reach(island, ground.x, ground.z + 1.4) < 0.8;
     const island = this.islands.findIndex(hit);
-    if (island >= 0) this.pickPlace(island);
+    if (island >= 0) return this.pickPlace(island);
+    // From high up a world is one thing to tap.
+    if (this.view.unit >= FAR) return;
+    const region = this.map.regions.find(
+      ({ x, z, rx, rz }) => Math.abs(ground.x - x) < rx && Math.abs(ground.z - z) < rz + 2,
+    );
+    if (region) this.pickWorld(region.id);
   }
 
   protected zoom(by: number) {

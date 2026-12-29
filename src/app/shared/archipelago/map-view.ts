@@ -32,6 +32,8 @@ export const MAX_ZOOM = 2;
 const FRICTION = 4.5;
 /** Below this speed (units a second) a flick has stopped. */
 const STILL = 0.25;
+/** The camera comes this close to the map's edge even from high up, in world units. */
+const EDGE = 17;
 /** A drag starts after this many pixels, so a slightly shaky tap is still a tap. */
 export const DRAG_START = 9;
 
@@ -226,13 +228,20 @@ export class MapView {
     const zoom = between(spot.zoom, MIN_ZOOM, MAX_ZOOM);
     // From high up the whole map fits: there it stays in the middle of the screen.
     const pull = 0.8 * clamp01((1 - zoom) / (1 - MIN_ZOOM));
-    const within = (value: number, low: number, high: number) => {
-      const slack = ((high - low) / 2) * pull;
+    const unit = this.base * zoom;
+    // On a map wider than the screen, that must not keep the camera from what lies at its edge.
+    const within = (value: number, low: number, high: number, sees: number) => {
+      const slack = Math.min(((high - low) / 2) * pull, Math.max(0, sees - EDGE));
       return between(value, low + slack, high - slack);
     };
     return {
-      x: within(spot.x, this.bounds.minX, this.bounds.maxX),
-      z: within(spot.z, this.bounds.minZ, this.bounds.maxZ),
+      x: within(spot.x, this.bounds.minX, this.bounds.maxX, this.width / 2 / unit),
+      z: within(
+        spot.z,
+        this.bounds.minZ,
+        this.bounds.maxZ,
+        this.height / 2 / unit / Math.sin(PITCH),
+      ),
       zoom,
     };
   }
