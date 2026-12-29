@@ -39,6 +39,22 @@
 .game {
   --least: 220px;
 }
+/* Two fingers on the desk or a quick double tap must not magnify the page: the patient would slide
+   off the screen, and the picture, which takes every finger for the light, could not bring it back.
+   Whoever wants it bigger can still pinch on the header or before the start. */
+.game.playing {
+  touch-action: manipulation;
+}
+.play-area {
+  touch-action: pan-x pan-y;
+}
+/* Magnified all the same: a pinch works everywhere, also on the picture. */
+.play-area.zoomed {
+  touch-action: manipulation;
+}
+.zoomed .glass {
+  touch-action: pinch-zoom;
+}
 .play-area {
   /* What the header, the HUD and the edges of the page take. */
   --above: 164px;

@@ -83,6 +83,7 @@ import { XrayScores } from './xray-scores';
 import { XraySounds } from './xray-sounds';
 import { openClinic, SIDED, xrayStage, xrayStages, type XrayTask } from './xray-stages';
 import { PART_WORDS, PATIENT_NAMES } from './xray-words';
+import { pageZoomed } from './xray-zoom';
 import type { XrayState } from './xray-world';
 
 interface Said {
@@ -247,6 +248,8 @@ export class XrayClinic {
   });
   /** The scene's size in pixels; 0 until measured, which lays it out at the default size. */
   protected readonly size = signal({ width: 0, height: 0 });
+  /** The page is magnified: then a pinch has to work on the picture too, to get back. */
+  protected readonly zoomed = pageZoomed();
   protected readonly showsTrack = computed(() => this.timed() && this.round().phase !== 'party');
   /** On a phone held sideways the time track runs in the bar on top, and the patient has its room. */
   protected readonly tracked = computed(() => {
