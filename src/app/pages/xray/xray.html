@@ -217,7 +217,7 @@
         }
       </div>
     </ui-play-bar>
-    <div class="play-area stage-area stage-fill" [class.tall]="tall()">
+    <div class="play-area stage-area stage-fill" [class.tall]="tall()" [class.zoomed]="zoomed()">
       <section class="board-wrap stage-box" [attr.aria-label]="t('boardLabel')">
         <div class="board stage-box" [class.timed]="timed()" [style.--beads]="beads().length">
           <app-three-stage #scene class="scene" behindPage [world]="loadWorld" [state]="view()">
