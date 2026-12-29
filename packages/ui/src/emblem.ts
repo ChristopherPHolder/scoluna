@@ -1113,17 +1113,82 @@ import { Component, input } from '@angular/core';
         <path d="m33 18 3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" class="gold" />
       </svg>
     }
-    @case ('numbers') {
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M32 58V30" class="stem" stroke-width="5" />
-        <path d="M32 34C32 20 22 12 8 13c0 14 10 21 24 21Z" fill="#7cc47f" />
-        <path d="M32 30c0-12 9-19 22-18 0 12-9 18-22 18Z" fill="#a7d99a" />
-      </svg>
-    }
     @case ('tens') {
       <svg viewBox="0 0 64 64" aria-hidden="true">
-        <path d="m28 6 5 14 14 5-14 5-5 14-5-14-14-5 14-5z" class="gold" />
-        <path d="m49 36 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#f4a0c0" />
+        <circle cx="22" cy="23" r="17" fill="#f4a0c0" />
+        <circle cx="45" cy="44" r="14" fill="#9ad4f0" />
+        <path d="M22 14v18M13 23h18M38 44h14" stroke-width="5" />
+      </svg>
+    }
+    @case ('numbers') {
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M20 5h24v24H20z" class="gold" />
+        <path d="M6 33h24v24H6z" fill="#7cc47f" />
+        <path d="M34 33h24v24H34z" fill="#9ad4f0" />
+        <path d="m29 13 4-3v14" stroke-width="3" />
+        <path d="M14 41a4 4 0 1 1 7 3l-7 7h8" stroke-width="3" />
+        <path d="M42 39h8l-4 5a4 4 0 1 1-4 6" stroke-width="3" />
+      </svg>
+    }
+    @case ('times') {
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="26" fill="#e2b27a" />
+        <path d="M32 32V6a26 26 0 0 1 22.5 13z" class="cream" />
+        <path d="M32 32V6M32 32l22.5-13M32 32l22.5 13M32 32v26M32 32 9.5 45M32 32 9.5 19" />
+        <circle cx="22" cy="17" r="3" fill="#e8669a" />
+        <circle cx="15" cy="32" r="3" fill="#e8669a" />
+        <circle cx="22" cy="47" r="3" fill="#e8669a" />
+        <circle cx="42" cy="47" r="3" fill="#e8669a" />
+        <circle cx="49" cy="32" r="3" fill="#e8669a" />
+      </svg>
+    }
+    @case ('everyday') {
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="m14 54-4 6M42 54l4 6" stroke-width="3" />
+        <circle cx="28" cy="34" r="23" class="cream" />
+        <path d="M28 20v14l9 6" stroke-width="3.5" />
+        <path d="M8 12a8 8 0 0 1 10-5M48 12a8 8 0 0 0-10-5" stroke-width="4" />
+        <circle cx="49" cy="47" r="12" class="gold" />
+        <path d="m49 40 2 5 5 .6-3.8 3.4 1.2 5-4.4-2.6-4.4 2.6 1.2-5-3.8-3.4 5-.6z" class="cream" />
+      </svg>
+    }
+    @case ('puzzles') {
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path
+          d="M10 20h13a7 7 0 1 1 12 0h13v13a7 7 0 1 1 0 12v13H35a7 7 0 1 0-12 0H10V45a7 7 0 1 0 0-12z"
+          fill="#5fc3c0"
+        />
+        <path d="M17 27v4M17 50v-3" stroke="#fff8e8" stroke-width="4" />
+      </svg>
+    }
+    @case ('words') {
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path
+          d="M32 16C25 9 15 8 5 10v42c10-2 20-1 27 6 7-7 17-8 27-6V10c-10-2-20-1-27 6Z"
+          class="cream"
+        />
+        <path d="M32 16v42" />
+        <path d="m11 40 6-19 6 19M13 34h8" stroke="#d43a78" stroke-width="3.5" />
+        <path
+          d="M41 21v19h5a5 5 0 0 0 0-10h-5 4a4.5 4.5 0 0 0 0-9z"
+          fill="#9ad4f0"
+          stroke-width="3"
+        />
+      </svg>
+    }
+    @case ('inventors') {
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path
+          d="M32 4a19 19 0 0 0-11 34c3 3 4 5 4 8h14c0-3 1-5 4-8A19 19 0 0 0 32 4Z"
+          class="gold"
+        />
+        <path d="M25 46h14v7H25zM28 53h8v6h-8z" fill="#c6cedb" />
+        <circle cx="32" cy="24" r="8" class="cream" />
+        <circle cx="32" cy="24" r="2.5" class="dot" />
+        <path
+          d="M32 12v4M32 32v4M20 24h4M40 24h4M23.5 15.5l3 3M37.5 29.5l3 3M23.5 32.5l3-3M37.5 18.5l3-3"
+          stroke-width="3"
+        />
       </svg>
     }
     @default {
@@ -1165,9 +1230,6 @@ import { Component, input } from '@angular/core';
     .dot {
       fill: var(--ink);
       stroke: none;
-    }
-    .stem {
-      stroke: var(--world-numbers);
     }
   `,
 })

@@ -247,12 +247,12 @@ export class MapWorld extends Stage implements StateWorld<MapState> {
       yield;
     }
     const bounds = boundsOf(scene.islands);
-    const water = new Water(scene.islands, bounds, '#a9f2e8', '#2cb1d6');
+    const water = new Water(scene.islands, bounds, '#a9f2e8', '#2cb1d6', undefined, scene.seas);
     root.add(water);
     this.scene.background = new Color('#2cb1d6');
     this.light(scene.islands);
 
-    // A little sailing boat goes round the middle of the map, and a whale comes up in the south.
+    // A little sailing boat goes up and down between the worlds, and a whale comes up beside them.
     const boat = kit.bake('boat', () => {
       const p = new Parts(kit);
       p.ball('#c9683f', [0, 0.1, 0], [0.5, 0.32, 1]).box('#e2b27a', [0, 0.36, 0], [0.7, 0.06, 1.5]);
@@ -298,17 +298,16 @@ export class MapWorld extends Stage implements StateWorld<MapState> {
       return cloud;
     });
     root.add(boat, whale, ...clouds);
-    const corner = scene.ids.indexOf('meadow');
-    const south = scene.islands[corner] ?? scene.islands[0]!;
+    const [sail, dive] = [scene.lanes[0]!, scene.lanes.at(-1)!];
+    const wide = bounds.maxX - bounds.minX + 10;
     const drift = (t: number) => {
-      // Between the second and third row of islands there is open water from side to side.
-      const lap = (t * 0.035) % 2;
+      const lap = (t * 0.022) % 2;
       const along = lap < 1 ? lap : 2 - lap;
-      const wide = bounds.maxX - bounds.minX + 10;
-      boat.position.set(bounds.minX - 5 + wide * along, 0.06 * Math.sin(t * 1.7), 5.6);
-      boat.rotation.set(0, lap < 1 ? Math.PI / 2 : -Math.PI / 2, 0.07 * Math.sin(t * 1.3));
+      const way = sail.minZ + (sail.maxZ - sail.minZ) * along;
+      boat.position.set(sail.x, 0.06 * Math.sin(t * 1.7), way);
+      boat.rotation.set(0, lap < 1 ? 0 : Math.PI, 0.07 * Math.sin(t * 1.3));
       const breath = Math.sin(t * 0.55);
-      whale.position.set(south.x - 9, -0.55 + 0.6 * smooth(breath), south.z + 1.5);
+      whale.position.set(dive.x, -0.55 + 0.6 * smooth(breath), dive.minZ + 14);
       whale.rotation.set(-0.12 * breath, 0.7, 0);
       clouds.forEach((cloud, index) => {
         const span = wide + 24;

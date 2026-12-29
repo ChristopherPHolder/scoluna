@@ -5,11 +5,13 @@ import {
   Mesh,
   PlaneGeometry,
   RedFormat,
+  RGBAFormat,
   ShaderMaterial,
   Vector4,
 } from 'three';
 import { type Island, reach } from './island';
 import type { MapBounds } from './map-view';
+import { smooth } from '../three/motion';
 
 /** The sandy beach reaches this much further out than an island's own edge. */
 export const BEACH = 1.13;
@@ -18,6 +20,43 @@ const SIZE = 256;
 const NEAR = -1;
 const FAR = 7;
 const MARGIN = 14;
+
+/** A part of the sea with a colour of its own, fading into the rest at its edge. */
+export interface Sea {
+  readonly x: number;
+  readonly z: number;
+  readonly rx: number;
+  readonly rz: number;
+  readonly colour: string;
+}
+const SEA_SIZE = 96;
+
+/** The colour of the deep at every point, as a small texture: `deep`, and the seas on top. */
+function seaTexture(seas: readonly Sea[], deep: string, area: Vector4): DataTexture {
+  const data = new Uint8Array(SEA_SIZE * SEA_SIZE * 4);
+  const base = new Color(deep);
+  const colours = seas.map((sea) => new Color(sea.colour));
+  const mixed = new Color();
+  for (let at = 0; at < SEA_SIZE * SEA_SIZE; at++) {
+    const x = area.x + (((at % SEA_SIZE) + 0.5) / SEA_SIZE) * area.z;
+    const z = area.y + ((Math.floor(at / SEA_SIZE) + 0.5) / SEA_SIZE) * area.w;
+    mixed.copy(base);
+    seas.forEach((sea, index) => {
+      // Square rather than round, so that the corner islands lie in it too.
+      const out = Math.hypot(((x - sea.x) / sea.rx) ** 2, ((z - sea.z) / sea.rz) ** 2) ** 0.5;
+      mixed.lerp(colours[index]!, 1 - smooth((out - 0.86) / 0.44));
+    });
+    // Kept as the root, or the darkest steps show: the shader squares it again.
+    data.set(
+      [mixed.r, mixed.g, mixed.b, 1].map((value) => Math.round(Math.sqrt(value) * 255)),
+      at * 4,
+    );
+  }
+  const texture = new DataTexture(data, SEA_SIZE, SEA_SIZE, RGBAFormat);
+  texture.minFilter = texture.magFilter = LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
 
 /** How far every point of the sea is from the nearest beach, as a small texture. */
 function shoreTexture(islands: readonly Island[], area: Vector4): DataTexture {
@@ -56,6 +95,7 @@ function shoreTexture(islands: readonly Island[], area: Vector4): DataTexture {
 /** The sea: bright shallows round every island, foam that laps at the sand, and moving glints. */
 export class Water extends Mesh<PlaneGeometry, ShaderMaterial> {
   private readonly shore: DataTexture;
+  private readonly seas: DataTexture;
 
   constructor(
     islands: readonly Island[],
@@ -64,6 +104,7 @@ export class Water extends Mesh<PlaneGeometry, ShaderMaterial> {
     deep: string,
     /** Seen from low over the water, the sea fades into this colour of the sky. */
     horizon?: string,
+    seas: readonly Sea[] = [],
   ) {
     const area = new Vector4(
       bounds.minX - MARGIN,
@@ -72,13 +113,14 @@ export class Water extends Mesh<PlaneGeometry, ShaderMaterial> {
       bounds.maxZ - bounds.minZ + MARGIN * 2,
     );
     const shore = shoreTexture(islands, area);
+    const tint = seaTexture(seas, deep, area);
     const material = new ShaderMaterial({
       uniforms: {
         uTime: { value: 0 },
         uShore: { value: shore },
         uArea: { value: area },
         uShallow: { value: new Color(shallow) },
-        uDeep: { value: new Color(deep) },
+        uSeas: { value: tint },
         uHorizon: { value: new Color(horizon ?? deep) },
         uHaze: { value: horizon ? 1 : 0 },
       },
@@ -94,13 +136,14 @@ export class Water extends Mesh<PlaneGeometry, ShaderMaterial> {
         uniform sampler2D uShore;
         uniform vec4 uArea;
         uniform vec3 uShallow;
-        uniform vec3 uDeep;
+        uniform sampler2D uSeas;
         uniform vec3 uHorizon;
         uniform float uHaze;
         varying vec2 vGround;
         void main() {
           float shore = texture2D(uShore, (vGround - uArea.xy) / uArea.zw).r * ${(FAR - NEAR).toFixed(1)} + ${NEAR.toFixed(1)};
-          vec3 colour = mix(uShallow, uDeep, smoothstep(0.1, 3.4, shore));
+          vec3 deep = texture2D(uSeas, (vGround - uArea.xy) / uArea.zw).rgb;
+          vec3 colour = mix(uShallow, deep * deep, smoothstep(0.1, 3.4, shore));
           vec2 p = vGround;
           // Soft bands of light that drift over the deep.
           float glint = sin(p.x * 0.9 + uTime * 0.7 + sin(p.y * 0.6 + uTime * 0.3) * 1.7)
@@ -119,6 +162,7 @@ export class Water extends Mesh<PlaneGeometry, ShaderMaterial> {
     });
     super(new PlaneGeometry(400, 400).rotateX(-Math.PI / 2), material);
     this.shore = shore;
+    this.seas = tint;
     this.position.set((bounds.minX + bounds.maxX) / 2, 0, (bounds.minZ + bounds.maxZ) / 2);
   }
 
@@ -128,6 +172,7 @@ export class Water extends Mesh<PlaneGeometry, ShaderMaterial> {
 
   override dispose() {
     this.shore.dispose();
+    this.seas.dispose();
     this.geometry.dispose();
     this.material.dispose();
   }

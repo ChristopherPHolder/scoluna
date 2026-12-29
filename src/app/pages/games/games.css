@@ -51,6 +51,43 @@
   height: auto;
   filter: drop-shadow(0 10px 8px rgb(20 40 60 / 0.25));
 }
+/* The search and the planets, on a piece of night sky. */
+.sky {
+  margin-bottom: 20px;
+  padding: 20px 24px 16px;
+  border-radius: 32px;
+  --row-picked: var(--moon-gold);
+  --row-picked-ink: var(--ink);
+  background:
+    radial-gradient(circle, #ffffff70 0 1px, transparent 1.6px) 21px 37px / 131px 167px,
+    radial-gradient(circle, #ffe9a870 0 1.4px, transparent 2px) 88px 12px / 227px 197px,
+    linear-gradient(var(--night-sky), #1d2a6b);
+}
+.sky ui-search-field {
+  max-width: 640px;
+  margin: 0 auto 12px;
+}
+.sky app-world-picker {
+  --row-gutter: 24px;
+  margin-inline: -24px;
+}
+.sky app-world-picker:not(.is-row) {
+  padding-inline: 16px;
+}
+.status {
+  margin: 0;
+  font-weight: 600;
+}
+.status:not(:empty) {
+  margin-bottom: 12px;
+}
+app-game-tiles {
+  margin-bottom: 28px;
+}
+.world-name[hidden],
+.shelf[hidden] {
+  display: none;
+}
 /* Rows stand two abreast where there is room; an open game takes the whole width. */
 .shelf {
   display: grid;
@@ -443,6 +480,18 @@
   .book-picture {
     max-width: 240px;
     justify-self: center;
+  }
+  .sky {
+    margin-inline: -8px;
+    padding: 12px 10px;
+    border-radius: 26px;
+  }
+  .sky app-world-picker {
+    --row-gutter: 10px;
+    margin-inline: -10px;
+  }
+  .sky app-world-picker:not(.is-row) {
+    padding-inline: 4px;
   }
   /* The rows are the picture here. */
   .games-intro > img {

@@ -83,6 +83,48 @@ describe('Games map', () => {
     expect(picked(page(h))).toBe('The Fairy Market');
   }, 20_000);
 
+  it('flies to a world of games, and to a game from the finder', async () => {
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+      this.dispatchEvent(new Event('close'));
+    };
+    const h = await openRoute('/games');
+    const press = async (selector: string, name: string) => {
+      const button = [...page(h).querySelectorAll<HTMLButtonElement>(selector)].find((entry) =>
+        entry.textContent!.includes(name),
+      )!;
+      button.click();
+      await h.fixture.whenStable();
+    };
+    const world = () => page(h).querySelector('.worlds [aria-pressed="true"]')?.textContent?.trim();
+    await press('.worlds button', 'Inventors');
+    expect(world()).toContain('Inventors');
+    expect(picked(page(h))).toBe('The Bathtub Harbour');
+
+    const finder = () => page(h).querySelector<HTMLDialogElement>('app-game-finder dialog')!;
+    await press('.find', '');
+    expect(finder().open).toBe(true);
+    await press('app-game-finder button', 'Words and reading');
+    expect(finder().querySelectorAll('[data-found]')).toHaveLength(3);
+    const field = finder().querySelector('input')!;
+    field.value = 'multiplication';
+    field.dispatchEvent(new Event('input'));
+    await h.fixture.whenStable();
+    expect(finder().querySelectorAll('[data-found]').length).toBeGreaterThan(3);
+    await press('[data-found]', 'The Fairy Bakery');
+    expect(finder().open).toBe(false);
+    expect(picked(page(h))).toBe('The Fairy Bakery');
+    expect(world()).toContain('Times and sharing');
+  }, 20_000);
+
+  it('lands in a world for an old link to it', async () => {
+    const h = await openRoute('/worlds/shapes');
+    expect(picked(page(h))).toBe('The Pattern Weaver');
+  }, 20_000);
+
   it('links every magic wall level into the wall game', async () => {
     const h = await openRoute('/games?game=number-walls');
     const hrefs = new Set<string>();

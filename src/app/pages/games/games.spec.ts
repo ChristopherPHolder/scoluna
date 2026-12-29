@@ -274,8 +274,61 @@ describe('Games hub', () => {
     );
     // Every level stays a link, played or not.
     expect(page.querySelectorAll('#compare-crocodile a.level-card').length).toBe(
-      worlds[0].chapters[1].levels.length,
+      worlds.flatMap((world) => world.chapters).find(({ id }) => id === 'compare-crocodile')!.levels
+        .length,
     );
+  });
+  it('searches the games, and opens the one that was found', async () => {
+    const h = await openRoute('/games');
+    const page = h.routeNativeElement!;
+    const field = page.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const type = (text: string) => {
+      field.value = text;
+      field.dispatchEvent(new Event('input'));
+      h.detectChanges();
+    };
+    const status = () => page.querySelector('[role="status"]')!.textContent!.trim();
+    const shelves = () => page.querySelectorAll('.shelf:not([hidden])').length;
+    const all = shelves();
+    type('clokc');
+    expect(shelves()).toBe(0);
+    expect(page.querySelector('[data-found]')?.getAttribute('data-found')).toBe('clock-tower');
+    expect(status()).toMatch(/^\d+ games?$/);
+    page.querySelector<HTMLButtonElement>('[data-found="clock-tower"]')!.click();
+    h.detectChanges();
+    await h.fixture.whenStable();
+    expect(field.value).toBe('');
+    expect(shelves()).toBe(all);
+    expect(page.querySelector('#clock-tower')?.classList.contains('is-open')).toBe(true);
+    expect(document.activeElement).toBe(page.querySelector('#clock-tower .game-row'));
+    // Nothing found: it says so, and the planets are still there to look in.
+    type('qqzzxx');
+    expect(status()).toContain('qqzzxx');
+    expect(page.querySelectorAll('.planet').length).toBeGreaterThan(5);
+  });
+  it('shows one world of games, and all of them again', async () => {
+    const h = await openRoute('/games');
+    const page = h.routeNativeElement!;
+    const planet = (name: string) =>
+      [...page.querySelectorAll<HTMLButtonElement>('app-world-picker button')].find((button) =>
+        button.textContent!.includes(name),
+      )!;
+    const names = () =>
+      [...page.querySelectorAll('.world-name:not([hidden])')].map((title) => title.id);
+    const all = names();
+    planet('Words').click();
+    h.detectChanges();
+    expect(names()).toEqual(['words']);
+    expect(planet('Words').getAttribute('aria-pressed')).toBe('true');
+    expect(page.querySelector('[role="status"]')!.textContent).toContain('3 games');
+    planet('Words').click();
+    h.detectChanges();
+    expect(names()).toEqual(all);
+    // A link to a world shows that world, one to a game shows it among all the others.
+    await navigate(h, '/games#inventors');
+    expect(names()).toEqual(['inventors']);
+    await navigate(h, '/games#music-box');
+    expect(names()).toEqual(all);
   });
   it('grows with the catalog without template changes', async () => {
     // Home shows the games played last, so the new game has been played here.

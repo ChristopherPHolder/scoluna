@@ -67,7 +67,9 @@ describe('expanding-world foundations', () => {
     expect(levelState(level, { ...emptyProgress, mastered: [level.id] })).toBe('completed');
     expect(levelStars(level, { ...emptyProgress, stars: { [level.id]: 2 } })).toBe(2);
     expect(levelStars(level, emptyProgress)).toBe(0);
-    const chapter = worlds[0].chapters[1];
+    const chapter = worlds
+      .flatMap((world) => world.chapters)
+      .find(({ id }) => id === 'compare-crocodile')!;
     expect(entryLevel(chapter, emptyProgress)?.id).toBe(chapter.levels[0].id);
     expect(entryLevel(chapter, { ...emptyProgress, mastered: [chapter.levels[0].id] })?.id).toBe(
       chapter.levels[1].id,

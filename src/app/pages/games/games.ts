@@ -1,21 +1,40 @@
-import { NgOptimizedImage, NgTemplateOutlet, ViewportScroller } from '@angular/common';
-import { afterNextRender, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import {
+  DOCUMENT,
+  Location,
+  NgOptimizedImage,
+  NgTemplateOutlet,
+  ViewportScroller,
+} from '@angular/common';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import type { World } from '../../core/catalog';
 import { LocaleService } from '../../core/locale';
 import { MessageKey } from '../../core/messages';
-import { Emblem, Icon, StarRating } from '@feenland/ui';
+import { Emblem, Icon, SearchField, StarRating } from '@feenland/ui';
 import { CampaignStore } from '../fairy-defense/campaign';
 import { TOTAL_WAVES } from '../fairy-defense/waves';
 import { GameCards, GameEntry, Topic } from './game-cards';
 import { GamesViewChoice } from './games-view-choice';
 import { mapText } from './map/map-messages';
+import { type FindKey, findText } from './find/find-messages';
+import { GameQuery } from './find/game-query';
+import { GameTiles } from './find/game-tiles';
+import { WorldPicker } from './find/world-picker';
 import { togetherText } from '../../core/together';
 import { TogetherPicture } from '../../shared/together-picture';
 
 /**
- * The games as a list: a row per game, world by world, whose levels open on a tap. The school
+ * The games as a list: a row per game, world by world, whose levels open on a tap. A search and
+ * the worlds as planets at the top show fewer of them (issue #939). The school
  * book is a shelf of its own: `/book` draws the same page with only the book (route data
  * `shelf: 'book'`), and the hub leaves the book out.
  * Sections carry the chapter id and level cards carry the level id, so older world and
@@ -31,6 +50,9 @@ import { TogetherPicture } from '../../shared/together-picture';
     StarRating,
     Emblem,
     TogetherPicture,
+    SearchField,
+    GameTiles,
+    WorldPicker,
   ],
   templateUrl: './games.html',
   styleUrl: './games.css',
@@ -79,6 +101,11 @@ export class Games {
   /** Games whose levels show. Opening one leaves the others alone, so nothing jumps away. */
   protected readonly opened = signal<ReadonlySet<string>>(new Set());
 
+  protected readonly query = new GameQuery();
+  private readonly location = inject(Location);
+  private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
+
   constructor() {
     // A link to a level (`/games#crocodile-3`) opens the topic that level belongs to.
     const route = this.route;
@@ -98,12 +125,40 @@ export class Games {
   }
   /** Opens the game with this id, or the game and topic of the card with this id. */
   protected reveal(id: string) {
+    this.query.clear();
+    // A link to a world shows that world; one to a game shows it among all the others.
+    if (this.query.worlds().some(({ world }) => world.id === id)) this.query.pick(id);
     for (const { chapter, topics } of this.games()) {
       const topic = topics.find((entry) => entry.cards.some((card) => card.id === id));
       if (topic) this.choose(chapter.id, topic.key);
       if (topic || chapter.id === id)
         this.opened.update((opened) => new Set([...opened, chapter.id]));
     }
+  }
+  /** A planet shows its world only. Like a link to it, so coming back lands there again. */
+  protected pickWorld(id: string | null) {
+    this.query.pick(id);
+    this.remember(id);
+  }
+  /** Keeps the address on what shows, without a step in the history. */
+  private remember(id: string | null) {
+    this.location.replaceState(id ? `/games#${id}` : '/games', '', this.location.getState());
+  }
+  /** A game that was searched for: its row opens among the others and takes the focus. */
+  protected openFound(id: string) {
+    this.reveal(id);
+    this.remember(id);
+    afterNextRender(
+      () => {
+        const row = this.document.getElementById(id);
+        row?.querySelector<HTMLElement>('.game-row')?.focus({ preventScroll: true });
+        row?.scrollIntoView?.({ block: 'start' });
+      },
+      { injector: this.injector },
+    );
+  }
+  protected f(key: FindKey, values?: Record<string, string | number>) {
+    return findText(this.i.locale(), key, values);
   }
   protected toggle(chapterId: string) {
     this.opened.update((opened) => {

@@ -7,17 +7,23 @@ import { reach } from '../../../shared/archipelago/island';
 import { islandGeometry } from '../../../shared/archipelago/island-mesh';
 import { buildLandmark, LANDMARKS } from '../../../shared/archipelago/landmarks';
 import { levelLayout } from '../../../shared/archipelago/level-layout';
-import { worldIslands } from '../../../shared/archipelago/world-layout';
+import { worldMap } from '../../../shared/archipelago/world-layout';
 
 const games = worlds
   .filter((world) => world.id !== 'school')
   .flatMap((world) => world.chapters)
   .map((chapter) => chapter.id);
 const places = [...games, 'book', 'dragons'];
+const archipelago = worldMap([
+  ...worlds
+    .filter((world) => world.id !== 'school')
+    .map((world) => ({ id: world.id, places: world.chapters.map((chapter) => chapter.id) })),
+  { id: 'home', places: ['book', 'dragons'] },
+]);
 
 describe('the archipelago', () => {
   it('gives every place an island of its own, clear of the others', () => {
-    const islands = worldIslands(places);
+    const { islands } = archipelago;
     expect(islands).toHaveLength(places.length);
     islands.forEach((a, index) =>
       islands.slice(index + 1).forEach((b, offset) => {
@@ -28,10 +34,40 @@ describe('the archipelago', () => {
     );
   });
 
-  it('finds room for games nobody has placed yet', () => {
-    const [old, first, second] = worldIslands(['bakery', 'brand-new', 'newer-still']);
-    expect(first!.z).toBeGreaterThan(old!.z);
-    expect(second).not.toEqual(first);
+  it('keeps the islands of a world together, in a sea of their own', () => {
+    const { islands, regions } = archipelago;
+    const isIn = (region: (typeof regions)[number], { x, z }: { x: number; z: number }) =>
+      Math.abs(x - region.x) < region.rx && Math.abs(z - region.z) < region.rz;
+    for (const region of regions) {
+      const own =
+        region.id === 'home'
+          ? ['book', 'dragons']
+          : worlds.find(({ id }) => id === region.id)!.chapters.map(({ id }) => id);
+      islands.forEach((island, index) =>
+        expect(isIn(region, island), `${places[index]} in ${region.id}`).toBe(
+          own.includes(places[index]!),
+        ),
+      );
+      // The board stands in the water behind the islands.
+      for (const island of islands) expect(reach(island, region.sign.x, region.sign.z)).toBeGreaterThan(1.1); // prettier-ignore
+    }
+  });
+
+  it('leaves open water for the boat between the worlds', () => {
+    for (const { x, minZ, maxZ } of archipelago.lanes)
+      for (let z = minZ; z <= maxZ; z += 0.5)
+        for (const island of archipelago.islands) expect(reach(island, x, z)).toBeGreaterThan(1.3);
+  });
+
+  it('finds room for a new game and a new world by itself', () => {
+    const { islands, regions } = worldMap([
+      { id: 'a', places: ['bakery', 'brand-new', 'newer-still', 'newest'] },
+      { id: 'b', places: ['alone'] },
+      { id: 'empty', places: [] },
+    ]);
+    expect(islands).toHaveLength(5);
+    expect(new Set(islands.map(({ x, z }) => `${x} ${z}`)).size).toBe(5);
+    expect(regions.map(({ id }) => id)).toEqual(['a', 'b']);
   });
 
   it('has a landmark for every place, standing on its island', () => {
@@ -70,7 +106,7 @@ describe('the archipelago', () => {
   });
 
   it('builds sound island shapes', () => {
-    const [island] = worldIslands(['bakery']);
+    const [island] = worldMap([{ id: 'a', places: ['bakery'] }]).islands;
     const geometry = islandGeometry(island!, climateOf('bakery'));
     const positions = geometry.getAttribute('position').array;
     expect([...positions].every(Number.isFinite)).toBe(true);

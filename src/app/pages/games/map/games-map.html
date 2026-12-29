@@ -39,6 +39,12 @@
       }
     </ol>
   } @else {
+    @for (board of boards(); track board.id) {
+      <!-- Only a picture of the world's name: the row of worlds above says the same. -->
+      <p class="sign is-world" #sign aria-hidden="true">
+        <span>{{ board.name }}</span>
+      </p>
+    }
     <ul class="layer" [attr.aria-label]="m('places')">
       @for (place of places(); track place.id) {
         <li>
@@ -86,7 +92,10 @@
       }}
     </h1>
   } @else {
-    <h1 class="title" #title tabindex="-1">{{ i.t('gamesTitle') }}</h1>
+    <h1 class="title is-hub" #title tabindex="-1">{{ i.t('gamesTitle') }}</h1>
+    <button type="button" class="find" aria-haspopup="dialog" (click)="finder.show()">
+      <ui-icon kind="search" />{{ findLabel() }}
+    </button>
     <a class="ui-pill together" routerLink="/together" [attr.aria-label]="togetherLabel()">
       <app-together-picture /><span class="ui-pill-label">{{ togetherLabel() }}</span>
     </a>
@@ -98,6 +107,13 @@
     >
       <ui-icon kind="list" /><span class="ui-pill-label">{{ m('list') }}</span>
     </button>
+    <app-world-picker
+      class="worlds"
+      look="row"
+      [worlds]="finds.worlds()"
+      [picked]="world()"
+      (pickedChange)="pickWorld($event)"
+    />
   }
   @if (topics().length > 1) {
     <ul class="topics" [attr.aria-label]="m('topics')">
@@ -223,3 +239,5 @@
     </div>
   }
 </section>
+
+<app-game-finder #finder (chosen)="land($event)" />

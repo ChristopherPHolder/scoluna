@@ -70,9 +70,18 @@ The page stores nothing. `src/app/game-collections.ts` reads the games' own scor
 - **The buttons are real.** The 3D world (`map-world.ts` in `src/app/shared/archipelago`, shared with Today's adventure) only draws. `MapView` is the camera without Three.js: the world copies it and the page places its buttons with the same numbers, so names, stones and stars are DOM text that a screen reader, a keyboard and AXE can use. A button that gets the keyboard focus is flown into view.
 - **The address.** Opening a level map is a navigation, so the browser's back button climbs out of it. Picking an island or a stone only rewrites the current address, so coming back from a game lands on the same spot.
 - **The list** (`games.ts`) is one tap away for anyone who prefers it, is remembered per device (`GamesViewChoice`), and shows wherever WebGL is missing. It is one row per game, world by world (picture, name, levels, stars); a tap opens the game's topics and cards in place and leaves other open games alone. Closed levels are `hidden="until-found"`, so the browser's search still finds and opens them, and a link to a game or a level opens that game. `/book` always uses it. Both draw the same `GameCards`.
-- **A new game** appears on the map by itself, on a free island at the front with a signpost. In `src/app/shared/archipelago`, give it its place in `world-layout.ts`, its ground and what stands about there in `climates.ts`, and its scene in `scenes/`; `layouts.spec.ts` fails until it has all three.
+- **A new game** appears on the map by itself, in the group of its world. In `src/app/shared/archipelago`, give it its ground and what stands about there in `climates.ts`, and its scene in `scenes/`; `layouts.spec.ts` fails until it has both.
 - **An island is its game's own world, not an object on a lawn** (issue #641). A scene fills the island: its people and buildings from the game, painted ground (`patch`, `band`), and props from `props.ts`. No two islands share a ground or a set of props, and a child should be able to name the game with the label covered. The hero stands at the front left and the name lies over the front, so what tells the game apart stands behind that. The same scene is used on the level map, on today's trail and in the story pictures, which look from lower down.
 - **Cost.** Each island is one mesh and the shadows are drawn once per map, so a frame stays light on an old tablet. Calm motion stops the water, the boat, the clouds and every flight.
+
+## Worlds and finding a game
+
+Every game belongs to one of ten **worlds**, and a world is a kind of game: Plus and minus, Numbers, Times and sharing, Everyday life, Shapes and patterns, Brain-teasers, Memory and detectives, Words and reading, Discover the world, Inventors' workshop (issue #939). They are the worlds of `game-catalog.ts`, so the map, the list, the search and the colours on Home always agree. World ids are older than the names (`tens` is Plus and minus) and stay, because links use them.
+
+- **On the map** a world is a group of islands in a sea of its own colour (`map/seas.ts`) with a board above it. The row of planets at the top flies there, and so does `/games#<world-id>`. `worldMap()` in `src/app/shared/archipelago/world-layout.ts` lays the groups out by itself, in three columns, from the order of the catalog.
+- **In the list** the planets stand in a piece of night sky above the games. Picking one shows that world only.
+- **The search** (`src/app/pages/games/find`) opens from "Find a game" on the map and stands above the list. `game-search.ts` compares what is typed with each game's name, what it practises, its world, topics, description and levels, in that order of weight. It ignores accents and capitals and forgives a typing mistake. `search-words.ts` holds the other words people use for a skill ("multiply", "electricity") in four languages. When nothing fits, it says so and offers the worlds.
+- Search text is never stored or sent anywhere.
 
 ## Topics inside a game
 
@@ -163,7 +172,7 @@ Games handle keys on `document`. A handler that cancels Enter or Space must let 
 
 ## Where the data comes from
 
-`game-catalog.ts` (in `src/app`) is the single source: World → Chapter → Level, typed by `core/catalog.ts`. A chapter _is_ a game (it carries an emblem and a description), and its levels are the game's selectable levels. The hub renders straight from `WORLD_CATALOG`, so adding a chapter adds a section there with no template changes, and Home's shelf picks from the same catalog.
+`game-catalog.ts` (in `src/app`) is the single source: World → Chapter → Level, typed by `core/catalog.ts`. A chapter _is_ a game (it carries an emblem and a description), and its levels are the game's selectable levels. The hub renders straight from `WORLD_CATALOG`, so adding a chapter adds a game there with no template changes, and Home's shelf picks from the same catalog.
 
 - `levelState(level, progress)` is `open` or `completed`; there is no locked state.
 - `levelStars(level, progress)` is the best star count recorded, `0` until played.
@@ -175,10 +184,11 @@ Game-specific extras on the hub cards come from the games' own stores: the castl
 
 ## Adding a game
 
-1. Add a chapter (id, title, description, emblem) with its levels to `src/app/game-catalog.ts`, and message keys for its titles in all four languages. Give each level an `example` for its hub card (a string, or a function of `t` when it holds words or a division sign), and add the game's score store to `provideLevelBests()` in the same file so the card shows its best points.
+1. Pick the world that says what kind of game it is, and add a chapter (id, title, description, emblem) with its levels to it in `src/app/game-catalog.ts`, and message keys for its titles in all four languages. Give each level an `example` for its hub card (a string, or a function of `t` when it holds words or a division sign), and add the game's score store to `provideLevelBests()` in the same file so the card shows its best points.
 2. Add the game's route under `/adventure/...` with `data: { focusedGame: true }`.
 3. Put `<app-game-header>` at the top of the game with its title and the chapter id (or level id) as `anchor`.
 4. If the hub should show something beyond stars, add a `@case` for the level format in `pages/games/games.html`; the default card already shows the level number, title, example, description and stars.
 5. Write the game's own music: [Game audio](architecture/audio.md) says what it should be and how.
 6. Send the child back with links to `/games` and a fragment, never to a route that filters by progress.
-7. Add the game to `guides/games.ts` with its name and skill in four languages ([Guides](guides.md)).
+7. When the game brings a new skill, add the words people use for it to `src/app/pages/games/find/search-words.ts`. A new world also needs a sea colour in `pages/games/map/seas.ts` and an emblem.
+8. Add the game to `guides/games.ts` with its name and skill in four languages ([Guides](guides.md)).

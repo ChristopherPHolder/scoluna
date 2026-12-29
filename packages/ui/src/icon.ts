@@ -20,7 +20,9 @@ export type IconKind =
   | 'minus'
   | 'list'
   | 'map'
-  | 'swap';
+  | 'swap'
+  | 'search'
+  | 'close';
 
 /** A line icon in the current text colour, 1.6em square unless the caller sizes it. */
 @Component({
@@ -72,6 +74,8 @@ export class Icon {
     list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
     map: 'm3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',
     swap: 'M4 8h14m-4-4 4 4-4 4M20 16H6m4-4-4 4 4 4',
+    search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13m4.8 11.3L20.5 20.5',
+    close: 'm6 6 12 12M18 6 6 18',
     egg: 'M12 2.5C8 2.5 4.5 9 4.5 14a7.5 7.5 0 0 0 15 0c0-5-3.5-11.5-7.5-11.5zM9 11.5l1.5 1.5 1.5-1.5 1.5 1.5 1.5-1.5',
   };
 }
