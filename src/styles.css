@@ -1134,6 +1134,13 @@ app-root:has(app-story-reader) {
 .on-stage app-three-stage.is-wide.is-covered ~ * {
   visibility: hidden;
 }
+/* No time passes behind a loader. Without this, Safari leaves an animated SVG for good where it was
+   when the loader went: a patient halfway into the room, never at its place. */
+.on-stage app-three-stage.is-wide.is-covered ~ *,
+.on-stage app-three-stage.is-wide.is-covered ~ * *,
+app-three-stage > .fallback.is-held * {
+  animation-play-state: paused !important;
+}
 /* A cheer comes under the time track, not behind it. */
 .on-stage ui-time-track ~ ui-reward-burst {
   padding-top: 50px;

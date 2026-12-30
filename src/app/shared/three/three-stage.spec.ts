@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { SceneLoading } from './scene-loading';
@@ -152,6 +153,18 @@ describe('ThreeStage', () => {
       expect(page(fixture).classList).not.toContain('on-stage');
       expect(fixture.nativeElement.querySelector('.is-wide')).toBeNull();
     });
+  });
+
+  // Safari freezes an animated SVG for good that is shown in the middle of its animation (#941). No
+  // test browser does, so this only guards the rule.
+  it('lets no animation run on what the loader hides', () => {
+    const css = readFileSync('src/styles.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const paused = [...css.matchAll(/([^{}]+)\{\s*animation-play-state: paused !important;/g)]
+      .flatMap(([, selectors]) => selectors!.split(','))
+      .map((selector) => selector.trim());
+    const over = '.on-stage app-three-stage.is-wide.is-covered ~ *';
+    expect(css).toContain(`${over} {\n  visibility: hidden;`);
+    expect(paused).toEqual([over, `${over} *`, 'app-three-stage > .fallback.is-held *']);
   });
 
   describe('with a hold', () => {
