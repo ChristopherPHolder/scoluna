@@ -38,7 +38,10 @@ there (Home).
 What a game puts over its stage (labels, handles) lies under the cover. A page that stacks things
 differently sets `--scene-cover-layer`.
 
-**No time passes behind a cover.** `countdown()` holds by itself. A game with a clock of its own
+**No time passes behind a cover.** CSS animations wait there too (`src/styles.css` pauses them): Safari
+freezes an animated SVG that starts hidden (`visibility: hidden`) and is shown before it is done, and
+it then stays halfway for good. Chrome does not, so check such a thing in Safari itself.
+`countdown()` holds by itself. A game with a clock of its own
 asks `SceneLoading.active()` in its tick. A round that starts by showing something for a moment
 (a rocket, the 3-2-1 of a race, the first beat) starts it with `whenSceneShows()`. Help, pause and skip cancel a start that
 still waits (`whenSceneShows.cancel()`), and playing on goes through the gate again. Test it with
