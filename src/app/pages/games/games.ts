@@ -22,6 +22,7 @@ import { MessageKey } from '../../core/messages';
 import { Emblem, Icon, SearchField, StarRating } from '@feenland/ui';
 import { CampaignStore } from '../fairy-defense/campaign';
 import { TOTAL_WAVES } from '../fairy-defense/waves';
+import { BookPages } from './book-pages';
 import { GameCards, GameEntry, Topic } from './game-cards';
 import { GamesViewChoice } from './games-view-choice';
 import { mapText } from './map/map-messages';
@@ -43,6 +44,7 @@ import { TogetherPicture } from '../../shared/together-picture';
 @Component({
   selector: 'app-games',
   imports: [
+    BookPages,
     RouterLink,
     Icon,
     NgOptimizedImage,

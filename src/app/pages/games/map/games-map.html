@@ -154,7 +154,7 @@
           } @else {
             {{ i.t('levelLabel', { n: card.number }) }} ·
             @if (card.bookPages; as pages) {
-              <span class="pages">{{ i.t('bookPages', { pages }) }}</span> ·
+              <app-book-pages [pages]="pages" /> ·
             }
             {{ i.t(stone.topic) }}
           }
