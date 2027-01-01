@@ -28,6 +28,7 @@ import { TogetherPicture } from '../../../shared/together-picture';
 import { ThreeStage, type WorldLoader } from '../../../shared/three/three-stage';
 import { CampaignStore } from '../../fairy-defense/campaign';
 import { TOTAL_WAVES } from '../../fairy-defense/waves';
+import { BookPages } from '../book-pages';
 import { GameCards, type GameEntry, type LevelCard } from '../game-cards';
 import { GamesViewChoice } from '../games-view-choice';
 import { TOP } from '../../../shared/archipelago/heights';
@@ -88,6 +89,7 @@ const loadWorld: WorldLoader<MapState> = () =>
 @Component({
   selector: 'app-games-map',
   imports: [
+    BookPages,
     Emblem,
     GameFinder,
     Icon,

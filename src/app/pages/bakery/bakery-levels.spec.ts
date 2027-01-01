@@ -65,12 +65,33 @@ function numbersIn(help: Help) {
 }
 
 describe('bakery rounds', () => {
-  it('has twenty levels in eight topics with stable ids', () => {
-    expect(bakeryStages.map((s) => s.stage)).toEqual([
+  it('has the times tables in book order, then twenty levels about tricks, with stable ids', () => {
+    const tables = bakeryStages.filter((s) => s.tables.length);
+    expect(tables.map((s) => s.stage)).toEqual([
+      21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
+    ]);
+    expect(tables.flatMap((s) => (s.tables.length === 1 ? s.tables : []))).toEqual([
+      2, 10, 5, 1, 4, 3, 6, 8, 9, 7,
+    ]);
+    expect(bakeryStages.slice(tables.length).map((s) => s.stage)).toEqual([
       1, 2, 3, 4, 5, 6, 7, 15, 16, 13, 8, 14, 9, 17, 10, 18, 11, 12, 19, 20,
     ]);
-    expect(new Set(bakeryStages.map((s) => s.group)).size).toBe(8);
-    expect(new Set(bakeryLevels.map((level) => level.title)).size).toBe(20);
+    expect(new Set(bakeryStages.map((s) => s.group)).size).toBe(9);
+    expect(new Set(bakeryLevels.map((level) => level.title)).size).toBe(35);
+  });
+
+  it('asks only its own times tables on the levels that follow the book', () => {
+    for (const level of bakeryStages.filter((s) => s.tables.length))
+      for (let seed = 1; seed < 40; seed++) {
+        const round = createRound(level, [{ rows: 7, cols: 8 }], seeded(seed));
+        for (const fact of round) {
+          expect(level.tables, `level ${level.stage}`).toContain(fact.cols);
+          // The picture card stays in the table too, and never shows the tray on the counter.
+          const card = trickCard(level, startOrder(level, fact));
+          expect(card.cols).toBe(fact.cols);
+          expect(card.rows).not.toBe(fact.rows);
+        }
+      }
   });
 
   it('picks six orders and the cake from the pool, without repeats, and only giant trays pass 100', () => {
@@ -449,7 +470,8 @@ describe('help after a mistake', () => {
             const card = trickCard(level, state);
             expect(card.rows * card.cols).not.toBe(total);
             expect([fact.rows, fact.cols]).not.toEqual([card.rows, card.cols]);
-            if (level.trick !== 'square') expect(card.cols).not.toBe(fact.cols);
+            if (level.trick !== 'square' && !level.tables.length)
+              expect(card.cols).not.toBe(fact.cols);
           }
         }
         expect(helps.length).toBeGreaterThan(0);

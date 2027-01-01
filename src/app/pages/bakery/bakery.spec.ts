@@ -129,7 +129,9 @@ describe('the fairy bakery', () => {
   it('cuts a tray into facts the child knows, names the pieces and bakes the total', () => {
     const fixture = setup('bakery-4');
     expect(el(fixture).textContent).toContain(en.tip4);
-    expect(el(fixture).querySelectorAll('.ui-level').length).toBe(20);
+    // Twenty numbered levels, and the way to the times tables.
+    expect(el(fixture).querySelectorAll('.ui-level').length).toBe(21);
+    expect(el(fixture).querySelector('.ui-level-word')?.textContent).toContain(en.toTables);
     const warm = vi.spyOn(TestBed.inject(HatcheryStore), 'warm');
     start(fixture);
     useOrder(fixture, { rows: 6, cols: 7 });

@@ -766,6 +766,11 @@ export function trickCard(stage: BakeryStage, state: OrderState): TrickCard {
       ? { rows: total === 12 ? 3 : 2, cols, parts: [total === 12 ? 3 : 2] }
       : { rows: 6, cols, parts: [5, 1] };
   }
+  if (stage.tables.length) {
+    // Another tray of the same table: nothing the child has not learnt yet.
+    const rows = other([4, 3, 5, 6], (value) => value);
+    return { rows, cols: shown.cols, parts: [rows] };
+  }
   const rowsFor = (): number => {
     if (stage.table)
       return stage.table === shown.rows || stage.table === shown.cols ? stage.table : shown.rows;

@@ -152,7 +152,11 @@
           @if (card.hero) {
             {{ i.t('castleWaves', { n: campaign.completed().length, total: waves }) }}
           } @else {
-            {{ i.t('levelLabel', { n: card.number }) }} · {{ i.t(stone.topic) }}
+            {{ i.t('levelLabel', { n: card.number }) }} ·
+            @if (card.bookPages; as pages) {
+              <app-book-pages [pages]="pages" /> ·
+            }
+            {{ i.t(stone.topic) }}
           }
         </p>
         <h2 id="map-picked">

@@ -59,6 +59,9 @@ export const bookLinks: readonly BookLink[] = [
   link(1, '20', 'express-11'),
 
   // Chapter 2, pages 22–41: missing numbers, comparing, ×2, whole tens.
+  // The 2 times table on its own: trays with 2 in every row, full ferries with 2 seats.
+  link(2, '31–32', 'bakery-21'),
+  link(2, '31–32', 'ferry-21'),
   // Missing numbers to 20: 15 − ? = 9 is the book's Minusergänzung.
   link(2, '22', 'dragon-duel-7'),
   // "Stibitzgeschichten": how many were there before?
@@ -86,6 +89,14 @@ export const bookLinks: readonly BookLink[] = [
   link(2, '39', 'market-9'),
 
   // Chapter 3, pages 42–68: ×10, tens and ones, shapes and solids, ×5.
+  // The 10 times table, then 8 · 2 + 1 (a full table and one more), then the 5 times table.
+  link(3, '42', 'bakery-22'),
+  link(3, '42', 'ferry-22'),
+  link(3, '43–44', 'ferry-32'),
+  link(3, '60', 'bakery-23'),
+  link(3, '60', 'ferry-23'),
+  // The three tables so far, mixed, with the Mathe-Check.
+  link(3, '67–68', 'bakery-24'),
   // < and > to 100 with the digit-swap pairs (69 ○ 96).
   link(3, '46', 'crocodile-2'),
   // Numbers on the 0–100 number line with every ten labelled.
@@ -138,6 +149,9 @@ export const bookLinks: readonly BookLink[] = [
   link(3, '67', 'garden-12'),
 
   // Chapter 4, pages 69–84: tens and ones to 100 without crossing, charts, sharing.
+  // The 1 times table, and sharing by 2, 5 and 10 that comes out even.
+  link(4, '69', 'bakery-25'),
+  link(4, '81–82', 'ferry-24'),
   // Counting on in tens from any number: 3, 13, 23 is page 75's 34 + 20.
   link(4, '75–76', 'drums-4'),
   // Counting back in tens: 97, 87, 77 is page 76's 67 − 30.
@@ -156,6 +170,10 @@ export const bookLinks: readonly BookLink[] = [
   link(4, '81–82', 'crocodile-16'),
 
   // Chapter 5, pages 85–116: grouping, key and swap facts, ×4.
+  // The 4 times table, and sharing by 4; then "Gemischte Malreihen".
+  link(5, '95–96', 'bakery-26'),
+  link(5, '95–96', 'ferry-25'),
+  link(5, '97–98', 'bakery-27'),
   // Swap facts: rows of 7 turned round into rows of 5 (5 × 7 = 7 × 5).
   link(5, '94', 'bakery-2'),
   // ×4 as double ×2, as the book builds it.
@@ -168,6 +186,10 @@ export const bookLinks: readonly BookLink[] = [
   link(5, '115', 'express-5'),
 
   // Chapter 6, pages 117–134: money, ×3, clock times.
+  // The 3 times table, and sharing by 3; then the tables so far, mixed.
+  link(6, '120–121', 'bakery-28'),
+  link(6, '120–121', 'ferry-26'),
+  link(6, '133–134', 'bakery-29'),
   // The cent coins, then "45 c + □ c = 1 €".
   link(6, '117', 'market-13'),
   link(6, '117', 'market-14'),
@@ -240,6 +262,12 @@ export const bookLinks: readonly BookLink[] = [
   link(7, '149', 'express-7'),
 
   // Chapter 8, pages 151–165: doubling and halving, ×6, ×8.
+  // The 6 and the 8 times table, with sharing; then mixed with the Mathe-Check.
+  link(8, '157–158', 'bakery-30'),
+  link(8, '157–158', 'ferry-27'),
+  link(8, '159–160', 'bakery-31'),
+  link(8, '159–160', 'ferry-28'),
+  link(8, '165', 'bakery-32'),
   // Doubling as ×2 to 40: 2 × 17 crosses a ten, which the book doubles from page 157 on
   // (9 × 6 as double 27); page 152 only doubles 41, 22, 34.
   link(8, '151–152, 157', 'treasure-lock-6'),
@@ -258,6 +286,11 @@ export const bookLinks: readonly BookLink[] = [
   link(8, '159–160', 'bakery-6'),
 
   // Chapter 9, pages 166–180: crossing a ten with two-digit numbers, ×9, ×7, walls.
+  // The 9 times table, with sharing, and the 7 times table (sharing by 7 comes on page 182).
+  link(9, '174–175', 'bakery-33'),
+  link(9, '174–175', 'ferry-29'),
+  link(9, '176', 'bakery-34'),
+  link(9, '176', 'ferry-30'),
   // "Rechne wie Zahra": down to the ten first (43 − 7 = 43 − 3 − 4).
   link(9, '166', 'gondola-8'),
   // − 9 is − 10 + 1, and the same with two-digit numbers.
@@ -284,6 +317,9 @@ export const bookLinks: readonly BookLink[] = [
   link(9, '179', 'number-wall-10'),
 
   // Chapter 10, pages 181–197: symmetry, all the tables, numbers to 1000.
+  // The big tables mixed, and sharing by every number from 3 to 9.
+  link(10, '182–185', 'bakery-35'),
+  link(10, '182–185', 'ferry-31'),
   // A mirror line across the middle, like the pattern of page 181.
   link(10, '181', 'glass-2'),
   // Ways to work out any times fact.
@@ -345,3 +381,7 @@ export function wallLevelOf(levelId: string): number | undefined {
   const match = /^number-wall-(\d+)$/.exec(levelId);
   return match ? Number(match[1]) : undefined;
 }
+
+const PAGES = new Map(bookLinks.map(({ levelId, pages }) => [levelId, pages]));
+/** The book pages a game's level practises ("31–32"), or undefined when it is not in the book. */
+export const bookPagesOf = (levelId: string): string | undefined => PAGES.get(levelId);

@@ -58,6 +58,8 @@ export const SHAPE_TRAYS: readonly Fact[] = [
 
 /** Every order the level may ask for, as it lands on the counter. */
 export function stagePool(stage: BakeryStage): readonly Fact[] {
+  if (stage.tables.length)
+    return stage.tables.flatMap((cols) => range(2, 10).map((rows) => ({ rows, cols })));
   switch (stage.trick) {
     case 'read':
       return range(2, 5).flatMap((rows) => table(rows, [2, 5, 10]));

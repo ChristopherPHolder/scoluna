@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 import { seeded } from '../../core/random';
-import { ferryStage, ferryStages, type FerryStage } from './ferry-levels';
+import { ferryStage, ferryStages, isTableStage, type FerryStage } from './ferry-levels';
 import {
   answerTo,
   asksOf,
@@ -36,7 +36,7 @@ describe('the crowds of the penguin ferry', () => {
     every((task, stage) => {
       const where = `${stage.stage} ${taskKey(task)}`;
       expect(task.n, where).toBeGreaterThan(3);
-      expect(task.n, where).toBeLessThanOrEqual(89);
+      expect(task.n, where).toBeLessThanOrEqual(90);
       expect(roomFor(task), where).toBeLessThanOrEqual(MOST_FERRIES);
       for (const ask of asksOf(task)) {
         const answer = answerTo(task, ask);
@@ -145,11 +145,24 @@ describe('the crowds of the penguin ferry', () => {
   });
 
   it('come out even now and then, and not only ever', () => {
-    const rests = rounds(ferryStages[1]!)
+    const rests = rounds(ferryStage('ferry-2')!)
       .flatMap(({ tasks }) => tasks)
       .map((task) => answerTo(task, 'wait'));
     expect(rests.filter((rest) => rest === 0).length).toBeGreaterThan(rests.length * 0.05);
     expect(rests.filter((rest) => rest === 0).length).toBeLessThan(rests.length * 0.3);
+  });
+
+  it('keep to one times table, and come out even, on the levels that follow the book', () => {
+    for (const stage of ferryStages.filter(isTableStage))
+      for (const { tasks } of rounds(stage))
+        for (const task of tasks) {
+          const where = `${stage.stage} ${taskKey(task)}`;
+          if (task.kind !== 'crowd' && task.kind !== 'trips') throw new Error(where);
+          // Only "2 + 1" has somebody who waits, and then it is one.
+          expect(task.n % task.seats, where).toBe(stage.table === '2 + 1' ? 1 : 0);
+          expect(asksOf(task), where).toHaveLength(1);
+          if (/^\d+$/.test(stage.table!)) expect(task.seats, where).toBe(Number(stage.table));
+        }
   });
 
   it('do not come twice in a round', () => {

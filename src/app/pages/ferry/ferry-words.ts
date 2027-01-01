@@ -56,6 +56,7 @@ export class FerryWords {
             s: task.seats,
             c: task.empty,
           });
+        if (!task.rest) return this.t('askTable', { q: task.trips, s: task.seats });
         return this.t(task.rest === 1 ? 'askCountOne' : 'askCount', {
           q: task.trips,
           s: task.seats,

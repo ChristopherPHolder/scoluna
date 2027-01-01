@@ -36,6 +36,8 @@ describe('the film of the ferry', () => {
       fair: 0,
       gaps: 0,
       docks: 0,
+      table: 0,
+      even: 0,
     }[kind];
     expect(frame.n - aboardIn(frame)).toBe(waiting);
     expect(steps.reduce((ms, step) => ms + step.ms, 0)).toBeLessThan(16_000);
