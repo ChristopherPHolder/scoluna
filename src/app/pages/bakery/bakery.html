@@ -10,17 +10,21 @@
   @if (!started()) {
     <section class="panel intro" aria-labelledby="intro-title">
       <ui-level-row *appOutsideBook [label]="t('allLevels')">
-        @for (link of levelLinks; track link.stage) {
+        @for (link of shelf(); track link.stage) {
           <a
             class="ui-level"
+            [class.ui-level-word]="link.word"
             [routerLink]="link.route"
             [attr.aria-current]="link.stage === stage().stage ? 'page' : null"
             [attr.aria-label]="
               t('level', { n: link.position, total: total }) + ' · ' + i.t(levelKey(link.stage))
             "
-            >{{ link.position }}</a
+            >{{ link.label }}</a
           >
         }
+        <a class="ui-level ui-level-word" [routerLink]="otherShelf().route">{{
+          otherShelf().name
+        }}</a>
       </ui-level-row>
       <div class="intro-grid">
         <div class="intro-demo">

@@ -76,6 +76,17 @@ describe('Games map', () => {
     expect(picked(page(h))).toBe('The Hungry Crocodile');
   }, 20_000);
 
+  it('names the school-book pages of a level, on the map and in the list', async () => {
+    const h = await openRoute('/games#bakery-26');
+    expect(texts(page(h), '.panel .kicker .pages')).toEqual(['Book p. 95–96']);
+    view.set('list');
+    await h.fixture.whenStable();
+    const levelPages = (id: string) =>
+      page(h).querySelector(`[id="${id}"] .level-pages`)?.textContent?.trim();
+    await vi.waitFor(() => expect(levelPages('bakery-26')).toBe('Book p. 95–96'));
+    expect(levelPages('bakery-27')).toBe('Book p. 97–98');
+  }, 20_000);
+
   it('lands on a game’s island for a chapter link', async () => {
     const h = await openRoute('/games#beaver-bridge');
     expect(picked(page(h))).toBe('Beaver Bridge');

@@ -20,6 +20,8 @@ export type Recipe =
       readonly trips: Span;
       /** Fish crates stand on so many seats of every ferry. */
       readonly cargo?: Span;
+      /** The crowd fills every ferry: plain sharing, and nobody is asked who waits. */
+      readonly even?: true;
     }
   /** The last ferry is not full yet: how many penguins still have to come? */
   | { readonly kind: 'fill'; readonly seats: readonly number[]; readonly trips: Span }
@@ -67,7 +69,7 @@ export type Recipe =
     };
 export type TaskKind = Recipe['kind'];
 /** The films: one for each kind, and one for each twist on it. */
-export type DemoKind = TaskKind | 'leave' | 'cargo' | 'fair' | 'gaps' | 'docks';
+export type DemoKind = TaskKind | 'leave' | 'cargo' | 'fair' | 'gaps' | 'docks' | 'table' | 'even';
 
 export interface FerryStage {
   readonly stage: number;
@@ -80,7 +82,13 @@ export interface FerryStage {
   /** The film on the level card. */
   readonly demo: DemoKind;
   readonly masteryStars: 2 | 3;
+  /** The levels about one times table: how the level row names it, after × or ÷. */
+  readonly table?: string;
+  /** The level only shares: its name starts with ÷. */
+  readonly shares?: true;
 }
+/** Whether the level is about one times table, like a page of the school book. */
+export const isTableStage = ({ table }: FerryStage): boolean => table !== undefined;
 
 const board = (seats: number, ...trips: Span): Recipe => ({ kind: 'board', seats: [seats], trips });
 const trips = (seats: readonly number[], ...span: Span): Recipe => ({
@@ -88,6 +96,38 @@ const trips = (seats: readonly number[], ...span: Span): Recipe => ({
   seats,
   trips: span,
 });
+/** A sum of the times table: full ferries, and nobody waits. */
+const table = (seats: number, ...span: Span): Recipe => ({
+  kind: 'crowd',
+  seats: [seats],
+  trips: span,
+  rest: [0, 0],
+});
+/** The same the other way round: how many ferries does the crowd fill? */
+const even = (seats: readonly number[], ...span: Span): Recipe => ({
+  kind: 'trips',
+  seats,
+  trips: span,
+  even: true,
+});
+/** One times table, from small to big. */
+const tableTurns = (seats: number, most = 10): readonly Recipe[] => [
+  table(seats, 2, 5),
+  table(seats, 2, 6),
+  table(seats, 3, 7),
+  table(seats, 3, 7),
+  table(seats, 3, most),
+  table(seats, 5, most),
+];
+/** One times table, forwards and back. */
+const bothWays = (seats: number): readonly Recipe[] => [
+  table(seats, 2, 5),
+  even([seats], 2, 5),
+  table(seats, 3, 8),
+  even([seats], 3, 8),
+  table(seats, 5, 10),
+  even([seats], 5, 10),
+];
 const load = (seats: readonly number[], cargo: Span, ...span: Span): Recipe => ({
   kind: 'trips',
   seats,
@@ -152,6 +192,61 @@ const fleet = (fleets: readonly (readonly number[])[], span: Span, tricky?: bool
 });
 
 export const ferryStages = stagesFrom<FerryStage>(ferryLevels, [
+  // One times table at a time, in the order of the school book. Sharing comes in where the book
+  // teaches it (page 81), and `book-links.spec.ts` checks every level against its pages.
+  { stage: 21, table: '2', turns: tableTurns(2), demo: 'table', masteryStars: 2 },
+  { stage: 22, table: '10', turns: tableTurns(10, 9), demo: 'table', masteryStars: 2 },
+  {
+    stage: 32,
+    table: '2 + 1',
+    turns: [
+      crowd([2], [2, 5], [1, 1]),
+      crowd([2], [2, 6], [1, 1]),
+      crowd([2], [3, 8], [1, 1]),
+      crowd([2], [4, 9], [1, 1]),
+      crowd([2], [2, 6], [1, 1]),
+      crowd([2], [6, 9], [1, 1]),
+    ],
+    demo: 'crowd',
+    masteryStars: 2,
+  },
+  { stage: 23, table: '5', turns: tableTurns(5), demo: 'table', masteryStars: 2 },
+  {
+    stage: 24,
+    table: ' 2, 5, 10',
+    shares: true,
+    turns: [
+      even([2], 2, 6),
+      even([5], 2, 5),
+      even([10], 2, 6),
+      even([2], 5, 10),
+      even([5], 4, 10),
+      even([2, 5, 10], 6, 9),
+    ],
+    demo: 'even',
+    masteryStars: 2,
+  },
+  { stage: 25, table: '4', turns: bothWays(4), demo: 'table', masteryStars: 2 },
+  { stage: 26, table: '3', turns: bothWays(3), demo: 'table', masteryStars: 2 },
+  { stage: 27, table: '6', turns: bothWays(6), demo: 'table', masteryStars: 2 },
+  { stage: 28, table: '8', turns: bothWays(8), demo: 'table', masteryStars: 2 },
+  { stage: 29, table: '9', turns: bothWays(9), demo: 'table', masteryStars: 2 },
+  { stage: 30, table: '7', turns: tableTurns(7), demo: 'table', masteryStars: 2 },
+  {
+    stage: 31,
+    table: ' 3–9',
+    shares: true,
+    turns: [
+      even([7], 2, 5),
+      even([3, 4], 4, 10),
+      even([6, 8], 2, 6),
+      even([7], 4, 10),
+      even([9], 3, 9),
+      even([6, 7, 8, 9], 6, 10),
+    ],
+    demo: 'even',
+    masteryStars: 2,
+  },
   {
     stage: 1,
     turns: [board(5, 2, 2), board(2, 3, 4), board(5, 2, 3), board(3, 3, 4), board(10, 2, 3)],

@@ -4,7 +4,7 @@ import { bestFor, LEVEL_BESTS } from '../../core/level-bests';
 import { LocaleService } from '../../core/locale';
 import { MessageKey } from '../../core/messages';
 import { ProgressService } from '../../core/progress';
-import { BookLink, chapterLinks, wallLevelOf } from '../../core/schoolbook/book-links';
+import { BookLink, bookPagesOf, chapterLinks, wallLevelOf } from '../../core/schoolbook/book-links';
 import {
   lessonGameInfo,
   lessonGameLink,
@@ -30,6 +30,8 @@ export interface LevelCard {
   readonly upTo?: number;
   /** School-book lessons show their book pages instead. */
   readonly pages?: string;
+  /** A game's own card: the school-book pages this level practises, when it is in the book. */
+  readonly bookPages?: string;
   /** School-book lessons: the game the card plays, shown as its emblem. */
   readonly game?: LessonGameInfo;
   readonly stars: number;
@@ -129,6 +131,7 @@ export class GameCards {
         : level.practice
           ? { upTo: level.practice.max }
           : {}),
+      bookPages: bookPagesOf(level.id),
       stars: levelStars(level, progress),
       best: bestFor(this.bests, level.id),
       state: mastered ? 'mastered' : progress.completed?.includes(level.id) ? 'completed' : null,
@@ -181,6 +184,7 @@ export class GameCards {
       example: '',
       title: this.wallTitle(level),
       help: this.wallHelp(level),
+      bookPages: bookPagesOf(`number-wall-${level}`),
       stars: this.walls.rating(level),
       best: 0,
       state: this.walls.rating(level) === 3 ? 'mastered' : null,

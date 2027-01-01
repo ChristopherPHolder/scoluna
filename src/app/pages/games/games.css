@@ -385,6 +385,10 @@ app-game-tiles {
   text-transform: uppercase;
   color: var(--pink);
 }
+/* A parent looks for the page, so it never breaks in two. */
+.level-pages {
+  white-space: nowrap;
+}
 /* A school-book lesson's game emblem, before its book pages. */
 .level-game {
   display: inline-block;

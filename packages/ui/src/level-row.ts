@@ -13,6 +13,8 @@ import { Component, ViewEncapsulation, input } from '@angular/core';
  *   levels needs no more room than one with fourteen.
  * - A level may carry a small badge in its corner: project an element with the class
  *   `ui-level-badge` inside it (Magic Walls' gold star).
+ * - A level may be named with a word instead of a number ("Mix", "÷ 3–9"), and the row may end with
+ *   a link to a game's other levels: give it `ui-level-word` too and it grows with its text.
  * - A game may tint the ring of the other levels with `--ui-level-ring`, and the hover fill with
  *   `--ui-level-hover`.
  *
@@ -72,6 +74,14 @@ import { Component, ViewEncapsulation, input } from '@angular/core';
       vertical-align: top;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
+    }
+    .ui-level-word,
+    .ui-level-lines > .ui-level.ui-level-word {
+      width: auto;
+      padding-inline: 0.7em;
+      border-radius: 999px;
+      font-size: max(14px, calc(var(--ui-level-size) * 0.36));
+      white-space: nowrap;
     }
     /* On a small screen the circle shrinks; the finger still gets 44px, through the gap. */
     .ui-level::after {

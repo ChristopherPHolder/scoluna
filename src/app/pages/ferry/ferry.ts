@@ -42,10 +42,17 @@ import { harbourView, NO_WORK, signText, type Work } from './ferry-frames';
 import { GUIDE_KEY, GUIDED_CROWDS, IDLE_GUIDE } from './ferry-guide';
 import { FerryLabels } from './ferry-labels';
 import { ferrySize, layoutFor } from './ferry-layout';
-import { ferryPosition, ferryStage, ferryStages, TOTAL_STAGES } from './ferry-levels';
+import {
+  ferryPosition,
+  ferryStage,
+  ferryStages,
+  isTableStage,
+  TOTAL_STAGES,
+  type FerryStage,
+} from './ferry-levels';
 import { ferryText, type FerryMessageKey } from './ferry-messages';
 import { FERRY_MUSIC } from './ferry-music';
-import { passengerOf } from './ferry-passengers';
+import { PASSENGERS, passengerOf } from './ferry-passengers';
 import { FerryPortrait } from './ferry-penguin';
 import { FerryScene } from './ferry-scene';
 import { FerryScores } from './ferry-scores';
@@ -173,11 +180,32 @@ export class PenguinFerry {
   );
   protected readonly levelId = computed(() => `ferry-${this.stage().stage}`);
   protected readonly position = computed(() => ferryPosition(this.stage()));
-  protected readonly levelLinks = ferryStages.map((stage, index) => ({
-    stage: stage.stage,
-    position: index + 1,
-    route: ['/adventure', `ferry-${stage.stage}`],
-  }));
+  /**
+   * The level row shows one shelf: the times tables of the school book, each under its own name
+   * (a parent looks for "×4", not for a number), or the other levels by number.
+   */
+  protected readonly shelf = computed(() => {
+    const tables = isTableStage(this.stage());
+    return ferryStages.flatMap((stage, index) =>
+      isTableStage(stage) === tables
+        ? {
+            stage: stage.stage,
+            position: index + 1,
+            label: tables ? this.tableLabel(stage) : `${index + 1}`,
+            route: ['/adventure', `ferry-${stage.stage}`],
+          }
+        : [],
+    );
+  });
+  /** The way to the first level of the other shelf. */
+  protected readonly otherShelf = computed(() => {
+    const tables = isTableStage(this.stage());
+    const first = ferryStages.find((stage) => isTableStage(stage) !== tables)!;
+    return {
+      name: this.t(tables ? 'toOthers' : 'toTables'),
+      route: ['/adventure', `ferry-${first.stage}`],
+    };
+  });
   protected readonly nextLink = computed(() => {
     const next = ferryStages[this.position()];
     return next ? ['/adventure', `ferry-${next.stage}`] : null;
@@ -411,6 +439,10 @@ export class PenguinFerry {
 
   protected t(key: FerryMessageKey, values: Record<string, string | number> = {}) {
     return ferryText(this.i.locale(), key, values);
+  }
+  /** "×4", "×2 + 1", or "÷ 3–9". */
+  private tableLabel({ table = '', shares }: FerryStage) {
+    return `${shares ? this.i.t('divide') : '×'}${table}`;
   }
   protected levelKey(stage: number) {
     return `ferry${stage}` as MessageKey;
@@ -731,7 +763,9 @@ export class PenguinFerry {
   /** One floe per level: who came home there, or the number of a level still to play. */
   protected readonly album = computed(() => {
     const home = this.scores.passengers();
-    return ferryStages.map(({ stage }, index) => {
+    return ferryStages.flatMap(({ stage }, index) => {
+      // The levels about one times table bring the same passengers home again.
+      if (stage > PASSENGERS.length) return [];
       const who = passengerOf(stage);
       const there = home.includes(who);
       return {

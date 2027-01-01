@@ -238,11 +238,34 @@ export class Bakery {
   );
   protected readonly levelId = computed(() => `bakery-${this.stage().stage}`);
   protected readonly position = computed(() => bakeryPosition(this.stage()));
-  protected readonly levelLinks = bakeryStages.map((stage, index) => ({
-    stage: stage.stage,
-    position: index + 1,
-    route: ['/adventure', `bakery-${stage.stage}`],
-  }));
+  /**
+   * The level row shows one shelf: the times tables of the school book, each under its own name
+   * (a parent looks for "×4", not for a number), or the numbered levels about a trick.
+   */
+  protected readonly shelf = computed(() => {
+    const tables = this.stage().tables.length > 0;
+    return bakeryStages.flatMap((stage, index) => {
+      if (stage.tables.length > 0 !== tables) return [];
+      const one = stage.tables.length === 1;
+      return {
+        stage: stage.stage,
+        position: index + 1,
+        label: one ? `×${stage.tables[0]}` : tables ? this.t('mixed') : `${index + 1}`,
+        /** A word needs more room than a number. */
+        word: tables && !one,
+        route: ['/adventure', `bakery-${stage.stage}`],
+      };
+    });
+  });
+  /** The way to the first level of the other shelf. */
+  protected readonly otherShelf = computed(() => {
+    const tables = this.stage().tables.length > 0;
+    const first = bakeryStages.find((stage) => stage.tables.length > 0 !== tables)!;
+    return {
+      name: this.t(tables ? 'toTricks' : 'toTables'),
+      route: ['/adventure', `bakery-${first.stage}`],
+    };
+  });
   protected readonly nextLink = computed(() => {
     const next = bakeryStages[this.position()];
     return next ? ['/adventure', `bakery-${next.stage}`] : null;

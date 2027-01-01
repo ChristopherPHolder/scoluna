@@ -6,6 +6,23 @@ export const ferryLevels = levelsFrom(
   'penguin-ferry',
   [
     [
+      'ferryTablesTopic',
+      [
+        [21, '7 · 2 = 14', 'times-tables'],
+        [22, '4 · 10 = 40', 'times-tables'],
+        [32, '8 · 2 + 1 = 17', 'times-tables'],
+        [23, '6 · 5 = 30', 'times-tables'],
+        [24, '15 : 5 = 3'],
+        [25, '24 = 6 · 4', 'times-tables'],
+        [26, '21 = 7 · 3', 'times-tables'],
+        [27, '24 = 4 · 6', 'times-tables'],
+        [28, '24 = 3 · 8', 'times-tables'],
+        [29, '45 = 5 · 9', 'times-tables'],
+        [30, '4 · 7 = 28', 'times-tables'],
+        [31, '28 : 7 = 4'],
+      ],
+    ],
+    [
       'ferryFullTopic',
       [
         [1, '17 = 3 · 5 + 2'],
@@ -51,6 +68,6 @@ export const ferryLevels = levelsFrom(
       ],
     ],
   ],
-  () => ['remainder'],
+  (skill) => [skill || 'remainder'],
 );
 export const TOTAL_STAGES = ferryLevels.length;

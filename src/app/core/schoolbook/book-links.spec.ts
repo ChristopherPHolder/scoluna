@@ -32,6 +32,8 @@ import {
   nextBlank,
   wayTo,
 } from '../../pages/garden/garden-math';
+import { createRound as ferryRound } from '../../pages/ferry/ferry-tasks';
+import { ferryStage } from '../../pages/ferry/ferry-levels';
 import { fewestCoins } from '../../pages/market/market-money';
 import { marketStage, MarketTurn } from '../../pages/market/market-levels';
 import {
@@ -291,6 +293,20 @@ function roundOf(levelId: string, page: number, random: Random): Round | undefin
     if (bakery.table) asks.push(times(bakery.table, 7));
     return sums(asks);
   }
+  const ferry = ferryStage(levelId);
+  if (ferry)
+    return sums(
+      ferryRound(ferry, random).tasks.flatMap((task) => {
+        if (task.kind === 'trips' && task.even)
+          return ask(`${task.n} ÷ ${task.seats} = □`, task.n / task.seats);
+        if (task.kind !== 'crowd') throw new Error(`${levelId}: the book has no ${task.kind}`);
+        const aboard = task.trips * task.seats;
+        return [
+          times(task.trips, task.seats),
+          ...(task.rest ? [ask(`${aboard} + ${task.rest} = □`, aboard + task.rest)] : []),
+        ];
+      }),
+    );
   const drums = drumStage(levelId);
   if (drums) {
     const round = buildRound(drums, random);
@@ -680,7 +696,15 @@ function rowsOf(levelId: string): {
       divisors: [],
     };
   const bakery = bakeryStage(levelId);
-  if (bakery) return { tables: bakery.table ? [bakery.table] : [], divisors: [] };
+  if (bakery) return { tables: bakery.table ? [bakery.table] : bakery.tables, divisors: [] };
+  const ferry = ferryStage(levelId);
+  if (ferry) {
+    const seats = (share: boolean) =>
+      ferry.turns.flatMap((turn) =>
+        'seats' in turn && ('even' in turn && !!turn.even) === share ? turn.seats : [],
+      );
+    return { tables: seats(false), divisors: seats(true) };
+  }
   const croc = comparisonStage(levelId);
   if (croc) {
     const easy = croc.skill === 'easyTimes' || croc.skill === 'share';

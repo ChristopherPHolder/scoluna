@@ -38,6 +38,11 @@ export interface BakeryStage {
   readonly trick: BakeryTrick;
   /** The times table the trick is about (3 for "×3 = ×2 + a row"); 0 when it is any. */
   readonly table: number;
+  /**
+   * The levels that follow the school book: every row of every tray is one of these, and there is
+   * no trick, only the table itself. Empty on the levels about a trick.
+   */
+  readonly tables: readonly number[];
   /** The worked example on the level card. */
   readonly example: string;
   readonly look: TrayLook;
@@ -57,6 +62,28 @@ export interface BakeryStage {
 }
 
 type Row = readonly [stage: number, trick: BakeryTrick, table: number, example: string];
+
+/**
+ * One times table at a time, in the order Zahlenreise 2 teaches them, and a mix of all the tables so
+ * far where the book has its checks. `core/schoolbook/book-links.ts` names each one's pages.
+ */
+const TABLES: readonly (readonly [stage: number, tables: readonly number[], example: string])[] = [
+  [21, [2], '7 × 2 = 14'],
+  [22, [10], '4 × 10 = 40'],
+  [23, [5], '6 × 5 = 30'],
+  [24, [2, 5, 10], '×2 ×5 ×10'],
+  [25, [1], '8 × 1 = 8'],
+  [26, [4], '6 × 4 = 24'],
+  [27, [1, 2, 4, 5, 10], '×1 ×2 ×4 ×5 ×10'],
+  [28, [3], '7 × 3 = 21'],
+  [29, [2, 3, 4, 5, 10], '×2 ×3 ×4 ×5 ×10'],
+  [30, [6], '4 × 6 = 24'],
+  [31, [8], '3 × 8 = 24'],
+  [32, [3, 4, 5, 6, 8], '×3 ×4 ×5 ×6 ×8'],
+  [33, [9], '5 × 9 = 45'],
+  [34, [7], '4 × 7 = 28'],
+  [35, [6, 7, 8, 9], '×6 ×7 ×8 ×9'],
+];
 
 /** In the order they are played. */
 const GROUPS: readonly (readonly [MessageKey, TrayLook, readonly Row[]])[] = [
@@ -133,7 +160,22 @@ const GROUPS: readonly (readonly [MessageKey, TrayLook, readonly Row[]])[] = [
 const NO_KNIFE: readonly BakeryTrick[] = ['read', 'turn', 'fill', 'shape', 'bite'];
 const TWO_WAYS: readonly BakeryTrick[] = ['fiveSplit', 'square', 'free', 'shape', 'tenRows'];
 
-export const bakeryStages: readonly BakeryStage[] = GROUPS.flatMap(([group, look, rows]) =>
+const tableStages: readonly BakeryStage[] = TABLES.map(([stage, tables, example]) => ({
+  stage,
+  group: 'bakeryTables',
+  trick: 'read',
+  table: 0,
+  tables,
+  example,
+  look: 'cookies',
+  cut: false,
+  maxCuts: 0,
+  anotherWay: false,
+  recall: false,
+  masteryStars: 2,
+}));
+
+const trickStages: readonly BakeryStage[] = GROUPS.flatMap(([group, look, rows]) =>
   rows.map(([stage, trick, table, example]) => {
     const cut = !NO_KNIFE.includes(trick);
     return {
@@ -141,6 +183,7 @@ export const bakeryStages: readonly BakeryStage[] = GROUPS.flatMap(([group, look
       group,
       trick,
       table,
+      tables: [],
       example,
       // The trays of the first doubling levels show their cookies, the last one its sides.
       look: stage === 7 || stage === 19 ? 'blocks' : look,
@@ -152,6 +195,8 @@ export const bakeryStages: readonly BakeryStage[] = GROUPS.flatMap(([group, look
     };
   }),
 );
+
+export const bakeryStages: readonly BakeryStage[] = [...tableStages, ...trickStages];
 
 export const TOTAL_STAGES = bakeryStages.length;
 
@@ -167,7 +212,9 @@ export const bakeryLevels: readonly Level[] = bakeryStages.map((stage) => ({
   example: stage.example,
   title: `bakery${stage.stage}` as MessageKey,
   description: `bakery${stage.stage}Help` as MessageKey,
-  skills: SKILLS[stage.trick] ?? ['times-tables', 'derived-facts', stage.trick],
+  skills: stage.tables.length
+    ? ['times-tables']
+    : (SKILLS[stage.trick] ?? ['times-tables', 'derived-facts', stage.trick]),
   format: 'bakery',
   group: stage.group,
 }));

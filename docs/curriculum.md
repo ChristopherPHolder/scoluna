@@ -185,10 +185,11 @@ A potion is built by mixing random bottles with random spells, so it always brew
 
 A potion brewed after a fizzle comes back before the big cauldron with the same bottles and a new number (`encorePotion`), at most twice a round. Brewing it without a fizzle wins one star back for the potion it came back for; encores add no stars of their own, so a round still counts six potions.
 
-### The Fairy Bakery: 20 levels (`pages/bakery/bakery-stages.ts`)
+### The Fairy Bakery: 35 levels (`pages/bakery/bakery-stages.ts`)
 
 | Topic             | Levels, easiest first                                                                                                                         |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Table by table    | ×2 · ×10 · ×5 · mix 2, 5, 10 · ×1 · ×4 · mix 1, 2, 4, 5, 10 · ×3 · mix 2, 3, 4, 5, 10 · ×6 · ×8 · mix 3, 4, 5, 6, 8 · ×9 · ×7 · mix 6–9       |
 | Friendly trays    | read the tray (×2, ×5, ×10, 2–5 rows, no cut) · turn it round 5 × 7 = 7 × 5                                                                   |
 | One more row      | ×3 = ×2 + a row 3 × 6 = 2 × 6 + 6 · ×6 = ×5 + a row 6 × 7 = 5 × 7 + 7                                                                         |
 | Doubling          | ×4 = double ×2 · ×8 = double ×4 (up to three cuts) · ×6 = double ×3                                                                           |
@@ -198,7 +199,9 @@ A potion brewed after a fizzle comes back before the big cauldron with the same 
 | Baker’s challenge | area model, all facts to 100 · master baker (missed facts first, then the hardest; needs ★★★)                                                 |
 | Giant trays       | past ten rows 14 × 6 = 10 × 6 + 4 × 6 (11–16 rows, up to 120) · cut both ways 13 × 12, four pieces (11–14 by 11–14)                           |
 
-The levels with the ids 13–20 came later (issue #908) and stand where they belong; the numbers below are the ones a child sees.
+The levels with the ids 13–20 came later (issue #908) and stand where they belong; the numbers below are the ones a child sees **within the tricks**, after the fifteen levels of “Table by table”.
+
+**Table by table** (ids 21–35) comes first and follows the school book: the order of its tables, not their difficulty. A level asks one table with 2 to 10 rows and no cut, so a parent can pick the one the class is on. On the start screen the level row shows either the tables (`×4`, “Mix”) or the tricks, with a button to the other set.
 
 The bakery is the "derive" step between the friendly facts and recall: the child cuts a tray along a gap into trays they know, names each piece from four choices, then types the total. Any cut along a gap is right; the level's trick only decides which gap glows and which cut earns the clever-trick bonus. Trays fade from cookies (1–6) to cookies with labelled sides and 5 × 5 blocks (7–16, 19) to a bare area model (17, 18 and 20, with a "Show the cookies" switch). From level 13 most baked trays can be cut another way for a bonus, and both sums then show side by side (35 + 7 = 42 and 30 + 12 = 42). From level 3 every tray with a knife offers "I know it!": the child may say the total from memory for a bonus and a star on its slot, and a slip hands the knife back. The master baker (level 18) is the step to recall: every tray starts on the number pad, only trays said from memory count towards its stars, and a tray that needed the knife counts as missed. A fact the child slipped on comes back two orders later in the same round and early in the next round of any bakery level whose range includes it, and in the other games that ask it ([the memory of facts](facts.md)). Help never shows a product: it names the rows' pattern, restates the child's own piece values, and then shows a recipe card with other numbers.
 
@@ -633,17 +636,20 @@ The first strategy game (issue #764), after the paper game in which two markers 
 - **Stars** are one for playing, one for winning and one for getting at least 80 % of the pads right the first time. A level is mastered by its sums, whoever wins.
 - **A friend** can play the moons on the same screen. Then nothing is scored or recorded for anybody, as only one child is signed in.
 
-### The Penguin Ferry: 20 levels (`pages/ferry/ferry-levels.ts`)
+### The Penguin Ferry: 32 levels (`pages/ferry/ferry-levels.ts`)
 
 | Topic           | Levels, easiest first                                                                                                                                                                                                  |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Table by table  | 2 seats · 10 seats · 2 seats and one left · 5 seats · sharing by 2, 5, 10 · 4, 3, 6, 8, 9 and 7 seats, × and ÷ · sharing by 3 to 9                                                                                     |
 | Full ferries    | send full ferries yourself (2, 3, 5, 10 seats) · how many get full and who waits, with 2, 5 and 10 · with 3 and 4 · how many must still come to fill the last ferry · with 6 to 9 · fish crates take some of the seats |
 | Everybody home  | the night ferry takes the rest too · day and night mixed · only so many trips (moons): which ferry is just big enough                                                                                                  |
 | Several at once | 2 to 5 ferries with the same number on each · 3 to 6 ferries, more on each · shared fairly at night: how many carry one more                                                                                           |
 | The right ferry | which of three leaves nobody behind · which leaves exactly so many · how big was the crowd · how big, if the last ferry has empty seats                                                                                |
 | The fleet       | two sizes, nobody left · crowds where the big ferry first does not work · exactly so many ferries · everything mixed (three stars)                                                                                     |
 
-Division with a remainder (issue #772), which no other game taught. The three things a child has to learn about it each have a place of their own:
+**Table by table** (ids 21–32) comes first and follows the school book as in the bakery. Nobody waits in these levels, apart from the one about ×2 and one more: once the penguins are asked for (6 ferries with 4 seats), once the ferries (24 penguins, 4 seats). Where the book has not divided by the table yet, only the penguins are asked for. They have no special passenger of their own.
+
+The other levels are division with a remainder (issue #772), which no other game taught. The three things a child has to learn about it each have a place of their own:
 
 - **The rest is smaller than the ferry.** A ferry sails only when it is full, so a rest that is too big is one more ferry, and the hint says so.
 - **What the rest means depends on the story.** By day it waits; at night it needs a trip of its own. `ferry-6` mixes the two, so the question has to be read. With several ferries at night (`ferry-18`) those left over spread out, one to a ferry, and with a limited number of trips (`ferry-17`) the division gives the size of the ferry.

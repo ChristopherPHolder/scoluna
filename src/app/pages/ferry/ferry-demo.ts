@@ -51,6 +51,8 @@ export const DEMO_TASKS: Readonly<Record<DemoKind, Task>> = {
   fair: { kind: 'share', n: 11, ferries: 3, night: true },
   gaps: { kind: 'crowd', n: 13, seats: 5, trips: 3, rest: 0, empty: 2 },
   docks: { kind: 'fleet', n: 12, boats: [2, 4], docks: 4 },
+  table: { kind: 'crowd', n: 15, seats: 5, trips: 3, rest: 0 },
+  even: { kind: 'trips', n: 15, seats: 5, even: true },
 };
 const SUMMARY: Readonly<Record<DemoKind, FerryMessageKey>> = {
   board: 'summaryBoard',
@@ -67,6 +69,8 @@ const SUMMARY: Readonly<Record<DemoKind, FerryMessageKey>> = {
   fair: 'summaryFair',
   gaps: 'summaryGaps',
   docks: 'summaryDocks',
+  table: 'summaryTable',
+  even: 'summaryEven',
 };
 
 /** The film's pictures for each kind of level. The last one is where the film rests. */
@@ -161,6 +165,18 @@ export function demoSteps(kind: DemoKind): readonly DemoStep[] {
         step('capOver', 1700, null, { answered: { each: 3 } }),
         step('capSpread', 2300, 1, { answered: { each: 3 } }),
         step('capSpread', 3200, null, { answered: { each: 3, more: 2 }, solved }),
+      ];
+    case 'table':
+      return [
+        step('capOut', 2300),
+        step('capTable', 2600, 0),
+        step('capTable', 2600, null, { answered: { count: 15 }, solved }),
+      ];
+    case 'even':
+      return [
+        step('capHowMany', 2300),
+        step('capTable', 2500, 2),
+        step('capDone', 2600, null, { answered: { full: 3 }, solved }),
       ];
     case 'gaps':
       return [

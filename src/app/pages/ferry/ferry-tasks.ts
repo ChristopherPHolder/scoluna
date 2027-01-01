@@ -10,6 +10,8 @@ export type Task =
       readonly n: number;
       readonly seats: number;
       readonly cargo?: number;
+      /** Every ferry sails full and nobody waits. */
+      readonly even?: true;
     }
   | { readonly kind: 'fill'; readonly n: number; readonly seats: number }
   | { readonly kind: 'home'; readonly n: number; readonly seats: number }
@@ -96,6 +98,8 @@ export function makeTask(recipe: Recipe, random: Random = Math.random): Task {
       const cargo = recipe.kind === 'trips' && recipe.cargo ? int(random, recipe.cargo) : 0;
       const seats = all - cargo;
       const full = int(random, recipe.trips);
+      if (recipe.kind === 'trips' && recipe.even)
+        return { kind: 'trips', n: full * seats, seats, even: true };
       // Now and then it comes out even: a crowd that fills every ferry is a right answer too.
       const even = recipe.kind !== 'board' && random() < (recipe.kind === 'home' ? 0.25 : 0.15);
       const rest = even ? 0 : int(random, [1, seats - 1]);
@@ -202,8 +206,11 @@ const ASKS: Readonly<Record<TaskKind, readonly Ask[]>> = {
   fleet: ['send'],
 };
 const FAIR: readonly Ask[] = ['each', 'more'];
-export const asksOf = (task: Task): readonly Ask[] =>
-  task.kind === 'share' && task.night ? FAIR : ASKS[task.kind];
+const EVEN: readonly Ask[] = ['full'];
+export const asksOf = (task: Task): readonly Ask[] => {
+  if (task.kind === 'share' && task.night) return FAIR;
+  return task.kind === 'trips' && task.even ? EVEN : ASKS[task.kind];
+};
 
 /** How many seats of a ferry are free for penguins. */
 export const placesOf = (task: Extract<Task, { readonly seats: number }>): number =>
@@ -267,6 +274,8 @@ export type Help =
   | 'helpBig'
   | 'helpFerry'
   | 'helpCount'
+  /** Nobody waits: only the times table counts. */
+  | 'helpTable'
   | 'helpCountNight'
   /** The fleet: nobody can sail now. */
   | 'helpStuck'
@@ -299,7 +308,9 @@ export function helpFor(task: Task, ask: Ask, given: number): Help {
       if (task.kind === 'moon') return given < right ? 'helpSmall' : 'helpBig';
       return 'helpFerry';
     case 'count':
-      return task.kind === 'crowd' && task.empty ? 'helpCountNight' : 'helpCount';
+      if (task.kind !== 'crowd') return 'helpCount';
+      if (task.empty) return 'helpCountNight';
+      return task.rest ? 'helpCount' : 'helpTable';
     case 'send':
       return 'helpStuck';
   }

@@ -229,7 +229,12 @@
                   >
                   <span class="sr-only">{{ i.t(other.title) }}</span>
                 } @else {
-                  <span class="level-number">{{ i.t('levelLabel', { n: card.number }) }}</span>
+                  <span class="level-number"
+                    >{{ i.t('levelLabel', { n: card.number }) }}
+                    @if (card.bookPages; as pages) {
+                      · <span class="level-pages">{{ i.t('bookPages', { pages }) }}</span>
+                    }
+                  </span>
                 }
                 @if (card.example) {
                   <span class="level-example">{{ card.example }}</span>

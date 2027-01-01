@@ -36,7 +36,7 @@ describe.each(LOCALES)('the sentences of the harbour in %s', (locale) => {
         expect(text, text).not.toMatch(/\b[01]\b/);
         asked.add(text.replace(/\d+/g, '#'));
       }
-    expect(asked.size).toBe(21);
+    expect(asked.size).toBe(22);
   });
 
   it('never tells the answer in the question', () => {
