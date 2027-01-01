@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { RouterTestingHarness } from '@angular/router/testing';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vite-plus/test';
+import type { LevelChoice } from '../../core/accounts/grown-up-api';
 import { mockAccountsFetch } from '../../core/accounts/testing-fetch';
 import { WORLD_CATALOG } from '../../core/catalog';
 import { worlds } from '../../game-catalog';
@@ -9,11 +10,16 @@ import { openRoute } from '../../testing/route-harness';
 import { accountRoutes } from './account-routes';
 
 const anna = { id: 'u1', name: 'Anna', email: 'anna@example.com' };
-const pick = (level: string, played = false) => ({
+const DAY = 24 * 3600_000;
+const STARTED = new Date(Date.now() - DAY).toISOString();
+const pick = (level: string, played = false, from = STARTED) => ({
   level,
   played,
-  until: '2026-12-31T09:00:00.000Z',
+  from,
+  until: new Date(Date.parse(from) + 7 * DAY).toISOString(),
 });
+/** As the page sends a pick that was there already. */
+const kept = (level: string, from = STARTED) => ({ level, from });
 const LEO = '11111111-1111-4111-8111-111111111111';
 const MIA = '22222222-2222-4222-8222-222222222222';
 
@@ -27,7 +33,9 @@ async function open(kids: unknown[], query = '') {
         kids: (kids as { id: string }[]).map((kid) => ({
           ...kid,
           ...((body as { kids: Record<string, string[]> }).kids[kid.id] && {
-            picks: (body as { kids: Record<string, string[]> }).kids[kid.id]!.map((id) => pick(id)),
+            picks: (body as { kids: Record<string, LevelChoice[]> }).kids[kid.id]!.map((choice) =>
+              typeof choice === 'string' ? pick(choice) : pick(choice.level, false, choice.from),
+            ),
           }),
         })),
       },
@@ -60,7 +68,7 @@ describe('Practise this week', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   const choose = async (harness: RouterTestingHarness, page: HTMLElement, source: string) => {
-    const select = page.querySelector('select')!;
+    const select = page.querySelector<HTMLSelectElement>('#pick-source')!;
     select.value = source;
     select.dispatchEvent(new Event('change'));
     await flush(harness);
@@ -79,7 +87,7 @@ describe('Practise this week', () => {
     page.querySelector<HTMLButtonElement>('.save-bar .primary')!.click();
     await flush(harness);
     const put = sent.find((request) => request.method === 'PUT');
-    expect(put?.body).toEqual({ kids: { [LEO]: ['mine-1', 'clock-2'], [MIA]: ['clock-2'] } });
+    expect(put?.body).toEqual({ kids: { [LEO]: [kept('mine-1'), 'clock-2'], [MIA]: ['clock-2'] } });
     expect(words(page.querySelector('.save-bar [role="status"]'))).toContain('Saved');
   });
 
@@ -99,7 +107,7 @@ describe('Practise this week', () => {
     page.querySelector<HTMLButtonElement>('.save-bar .primary')!.click();
     await flush(harness);
     expect(sent.find((request) => request.method === 'PUT')?.body).toEqual({
-      kids: { [MIA]: ['clock-2'] },
+      kids: { [MIA]: [kept('clock-2')] },
     });
   });
 
@@ -120,8 +128,8 @@ describe('Practise this week', () => {
     await flush(harness);
     const puts = sent.filter((request) => request.method === 'PUT').map(({ body }) => body);
     expect(puts).toEqual([
-      { kids: { [MIA]: ['clock-2', 'clock-3'] } },
-      { kids: { [MIA]: ['clock-3'] } },
+      { kids: { [MIA]: [kept('clock-2'), kept('clock-3')] } },
+      { kids: { [MIA]: [kept('clock-3')] } },
     ]);
   });
 
@@ -140,6 +148,58 @@ describe('Practise this week', () => {
     page.querySelector<HTMLButtonElement>('.chosen .drop')!.click();
     await flush(harness);
     expect(boxes.some((box) => box.disabled)).toBe(false);
+  });
+
+  it('plans for a later day, beside what an assistant planned', async () => {
+    const midnight = (days: number) => {
+      const today = new Date();
+      return new Date(today.getFullYear(), today.getMonth(), today.getDate() + days);
+    };
+    const far = midnight(30).toISOString();
+    const { sent, harness, page } = await open([
+      { id: MIA, name: 'Mia', picks: [pick('clock-1'), pick('mine-1', false, far)] },
+    ]);
+    const days = page.querySelector<HTMLSelectElement>('#pick-day')!;
+    // Now, two weeks of days, and the far one that is planned.
+    expect(days.options).toHaveLength(16);
+    expect(words(days.options[0])).toBe('From now on (1)');
+    expect(words(days.options[15])).toMatch(/\(1\)$/);
+    expect(words(page.querySelector('.kids'))).toMatch(/still waiting, until.*starts /);
+
+    days.selectedIndex = 3;
+    days.dispatchEvent(new Event('change'));
+    await flush(harness);
+    expect(words(page.querySelector('.chosen'))).toContain('Nothing picked yet.');
+    await choose(harness, page, 'clock-tower');
+    page.querySelectorAll<HTMLInputElement>('.levels input')[1]!.click();
+    await flush(harness);
+    expect(words(page.querySelector('.chosen h2'))).toBe('Picked: 1 of 6');
+    page.querySelector<HTMLButtonElement>('.save-bar .primary')!.click();
+    await flush(harness);
+    expect(sent.find((request) => request.method === 'PUT')?.body).toEqual({
+      kids: {
+        [MIA]: [kept('clock-1'), kept('mine-1', far), kept('clock-2', midnight(3).toISOString())],
+      },
+    });
+    expect(words(page.querySelector('.save-bar [role="status"]'))).toContain('on their day');
+  });
+
+  it('has room on a day when this week is full, once the week is over', async () => {
+    const six = ['clock-1', 'clock-2', 'clock-3', 'mine-1', 'mine-2', 'mine-3'];
+    const { harness, page } = await open([
+      { id: MIA, name: 'Mia', picks: six.map((id) => pick(id)) },
+    ]);
+    const days = page.querySelector<HTMLSelectElement>('#pick-day')!;
+    const status = () => words(page.querySelector('.save-bar [role="status"]'));
+    for (const [day, full] of [
+      [1, true],
+      [8, false],
+    ] as const) {
+      days.selectedIndex = day;
+      days.dispatchEvent(new Event('change'));
+      await flush(harness);
+      expect(status().includes('full week'), String(day)).toBe(full);
+    }
   });
 
   it('says so when there are no kids yet', async () => {

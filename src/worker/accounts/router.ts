@@ -1,3 +1,4 @@
+import { disconnectAssistant, listAssistants } from '../assistant/connections';
 import type { GrownUp } from './auth';
 import {
   requireDevice,
@@ -76,6 +77,8 @@ export const ROUTES: readonly Route[] = [
   grownUp('POST', '/kids/:id/pairing', kids.kidPairing),
   grownUp('GET', '/me/player', me.getOwnPlayer),
   grownUp('POST', '/me/player/token', me.ownPlayerToken),
+  grownUp('GET', '/assistants', listAssistants),
+  grownUp('DELETE', '/assistants/:id', disconnectAssistant),
   grownUp('DELETE', '/account', me.removeAccount),
   { method: 'POST', path: p('/players/login'), guard: 'public', handle: players.login },
   player('POST', '/players/logout', players.logout),

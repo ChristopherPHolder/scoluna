@@ -11,7 +11,9 @@ import { Players } from '../../core/players/players';
 import { AccountHome } from './account-home';
 import { accountTranslator } from './account-text';
 import { AddKids } from './add-kids';
+import { AssistantsPage } from './assistants-page';
 import { AuthForm } from './auth-form';
+import { ConnectPage } from './connect-page';
 import { GroupPage } from './group-page';
 import { InviteAccept } from './invite-accept';
 import { KeepProgress } from './keep-progress';
@@ -36,7 +38,9 @@ export type AccountPageName =
   | 'cards'
   | 'overview'
   | 'practice'
-  | 'progress';
+  | 'progress'
+  | 'assistants'
+  | 'connect';
 
 const SIGNED_OUT_PAGES: readonly AccountPageName[] = ['sign-in', 'sign-up'];
 /** What the player on this device can do is on the device, so it needs no sign-in (issue #620). */
@@ -51,7 +55,9 @@ const OPEN_PAGES: readonly AccountPageName[] = ['progress'];
   imports: [
     AccountHome,
     AddKids,
+    AssistantsPage,
     AuthForm,
+    ConnectPage,
     DeviceProgress,
     GroupPage,
     Icon,
@@ -120,6 +126,12 @@ const OPEN_PAGES: readonly AccountPageName[] = ['progress'];
           }
           @case ('practice') {
             <app-practice-page />
+          }
+          @case ('assistants') {
+            <app-assistants-page />
+          }
+          @case ('connect') {
+            <app-connect-page />
           }
           @case ('overview') {
             <app-progress-overview />
@@ -215,6 +227,8 @@ export class AccountPage {
       case 'new-group':
       case 'invite':
       case 'group':
+      case 'assistants':
+      case 'connect':
         return { link: '/account', label: 'back' as const };
       default:
         return { link: `/account/groups/${group ?? ''}`, label: 'back' as const };
@@ -254,6 +268,8 @@ export class AccountPage {
 
   protected async signOut() {
     await this.grownUps.signOut();
+    // An assistant still waits for an answer: somebody else can sign in right here.
+    if (this.page() === 'connect') return;
     await this.router.navigateByUrl('/account/sign-in');
   }
 }

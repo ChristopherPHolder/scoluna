@@ -13,6 +13,8 @@ export const accountRoutes: Routes = [
   { path: 'account/new', component: AccountRoute, data: { account: 'new-group' } },
   { path: 'account/keep', component: AccountRoute, data: { account: 'keep' } },
   { path: 'account/progress', component: AccountRoute, data: { account: 'progress' } },
+  { path: 'account/assistants', component: AccountRoute, data: { account: 'assistants' } },
+  { path: 'account/connect', component: AccountRoute, data: { account: 'connect' } },
   { path: 'account/invite/:code', component: AccountRoute, data: { account: 'invite' } },
   { path: 'account/groups/:group', component: AccountRoute, data: { account: 'group' } },
   { path: 'account/groups/:group/add', component: AccountRoute, data: { account: 'add-kids' } },

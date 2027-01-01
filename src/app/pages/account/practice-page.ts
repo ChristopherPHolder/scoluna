@@ -3,8 +3,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
 import { Emblem, Icon, Loader } from '@feenland/ui';
-import { GrownUpApi, type KidPractice } from '../../core/accounts/grown-up-api';
-import { MAX_PICKS } from '../../core/accounts/practice-picks';
+import { GrownUpApi, type KidPractice, type LevelChoice } from '../../core/accounts/grown-up-api';
+import { MAX_PICKS, mostAtOnce, PICK_DAYS } from '../../core/accounts/practice-picks';
 import { pickSources } from '../../core/adventure/pickable-levels';
 import { findLevel, type Level, WORLD_CATALOG } from '../../core/catalog';
 import { LocaleService } from '../../core/locale';
@@ -14,11 +14,34 @@ import { accountTranslator, errorMessage, shortDate } from './account-text';
 import { loadable } from '../../shared/loadable';
 import { practiceTranslator } from './practice-text';
 
-type Drafts = Readonly<Record<string, readonly string[]>>;
+const DAY_MS = 24 * 3600_000;
+/** How far ahead the page offers days; an assistant may plan further, and those show too. */
+const DAYS_OFFERED = 14;
+
+interface Draft {
+  readonly level: string;
+  readonly at: number;
+  readonly days: number;
+  /** The day it starts, like "2027-01-04"; empty for one that has started or starts now. */
+  readonly day: string;
+  /** Its start as the server said it: a pick that stays is sent back with it. */
+  readonly from?: string;
+}
+type Drafts = Readonly<Record<string, readonly Draft[]>>;
+
+const dayKey = (date: Date) =>
+  [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, '0'))
+    .join('-');
+const keyOf = ({ level, from, day }: Draft) => `${level} ${from ?? day}`;
+const keysOf = (drafts: readonly Draft[] = []) => drafts.map(keyOf).join();
+const choiceOf = ({ level, from, day, at }: Draft): LevelChoice =>
+  from ? { level, from } : day ? { level, from: new Date(at).toISOString() } : level;
 
 /**
  * "Practise this week" (issue #637): a grown-up picks a few levels for one kid or for all of a
- * family or class, by school-book page or by game, and sees who has played them.
+ * family or class, by school-book page or by game, from now on or from a later day (issue #944),
+ * and sees who has played them.
  */
 @Component({
   selector: 'app-practice-page',
@@ -58,24 +81,45 @@ export class PracticePage {
     if (kids.length === 1) return kids[0]!.id;
     return kids.some((kid) => kid.id === this.asked()) ? this.asked() : '';
   });
+  private readonly now = Date.now();
   private readonly drafts = linkedSignal<Drafts>(() =>
-    Object.fromEntries(this.kids().map((kid) => [kid.id, kid.picks.map((pick) => pick.level)])),
+    Object.fromEntries(this.kids().map((kid) => [kid.id, this.draftsOf(kid)])),
   );
   /** The kids the page changes now. */
   private readonly targets = computed(() =>
     this.who() ? [this.who()] : this.kids().map((kid) => kid.id),
   );
-  /** Picked for every kid the page changes now. */
-  protected readonly selected = computed<readonly string[]>(() => {
+  /** Picked for every kid the page changes now, on any day. */
+  private readonly shared = computed<readonly Draft[]>(() => {
     const [first = [], ...others] = this.targets().map((id) => this.drafts()[id] ?? []);
-    return first.filter((level) => others.every((levels) => levels.includes(level)));
+    return first.filter((draft) =>
+      others.every((drafts) =>
+        drafts.some(({ level, day }) => level === draft.level && day === draft.day),
+      ),
+    );
   });
-  protected readonly full = computed(() => this.selected().length >= MAX_PICKS);
-  protected readonly dirty = computed(() =>
-    this.kids().some(
-      (kid) => (this.drafts()[kid.id] ?? []).join() !== kid.picks.map((pick) => pick.level).join(),
-    ),
+  /** The day the picks start: empty for now. */
+  protected readonly day = signal('');
+  protected readonly days = computed(() => {
+    const today = new Date(this.now);
+    const next = Array.from({ length: DAYS_OFFERED }, (_, n) =>
+      dayKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() + n + 1)),
+    );
+    const planned = this.shared().flatMap(({ day }) => (day ? [day] : []));
+    return ['', ...[...new Set([...next, ...planned])].sort()].map((day) => ({
+      day,
+      picked: this.shared().filter((draft) => draft.day === day).length,
+    }));
+  });
+  protected readonly selected = computed(() =>
+    this.shared()
+      .filter(({ day }) => day === this.day())
+      .map(({ level }) => level),
   );
+  protected readonly full = computed(
+    () => mostAtOnce([...this.shared(), this.draft('')]) > MAX_PICKS,
+  );
+  protected readonly dirty = computed(() => this.kids().some((kid) => this.changed(kid)));
 
   private readonly sources = pickSources(this.catalog);
   protected readonly bookSources = this.sources.filter((source) => source.bookChapter);
@@ -131,22 +175,73 @@ export class PracticePage {
     return (event.target as HTMLSelectElement).value;
   }
 
+  /** "Mon, Jan 4", or the words for now. */
+  protected dayName(day: string) {
+    return day
+      ? new Intl.DateTimeFormat(this.i.locale(), {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+        }).format(this.startOf(day))
+      : this.p('now');
+  }
+
+  protected isPlanned(iso: string) {
+    return Date.parse(iso) > this.now && dayKey(new Date(iso)) > dayKey(new Date(this.now));
+  }
+
+  private startOf(day: string): Date {
+    const [year = 0, month = 1, date = 1] = day.split('-').map(Number);
+    return new Date(year, month - 1, date);
+  }
+
+  private draftsOf({ picks }: KidPractice): readonly Draft[] {
+    return picks.map(({ level, from, until }) => {
+      const at = Date.parse(from);
+      return {
+        level,
+        from,
+        at,
+        days: Math.round((Date.parse(until) - at) / DAY_MS),
+        day: this.isPlanned(from) ? dayKey(new Date(at)) : '',
+      };
+    });
+  }
+
+  /** A level as it would be picked now, for the chosen day. */
+  private draft(level: string): Draft {
+    const day = this.day();
+    return { level, day, at: day ? this.startOf(day).getTime() : this.now, days: PICK_DAYS };
+  }
+
+  private changed(kid: KidPractice) {
+    return keysOf(this.drafts()[kid.id]) !== keysOf(this.draftsOf(kid));
+  }
+
   protected toggle(level: string) {
     this.saved.set(false);
     const drop = this.selected().includes(level);
     if (!drop && this.full()) return;
-    const shared = this.selected();
+    const shared = new Set(this.shared().map(({ level, day }) => `${level} ${day}`));
+    const added = this.draft(level);
+    const same = (other: Draft) => other.level === level && other.day === added.day;
     this.drafts.update((drafts) => ({
       ...drafts,
       ...Object.fromEntries(
         this.targets().map((id) => {
-          const levels = drafts[id] ?? [];
-          if (drop) return [id, levels.filter((other) => other !== level)];
-          if (levels.includes(level)) return [id, levels];
+          let kept = drafts[id] ?? [];
+          if (drop) return [id, kept.filter((other) => !same(other))];
+          if (kept.some(same)) return [id, kept];
           // Room for everyone's pick: a full week lets go of what only this kid had.
-          const own = levels.findIndex((other) => !shared.includes(other));
-          const kept = levels.length < MAX_PICKS ? levels : levels.filter((_, at) => at !== own);
-          return [id, [...kept, level]];
+          while (mostAtOnce([...kept, added]) > MAX_PICKS) {
+            const own = kept.findIndex(
+              (other) =>
+                !shared.has(`${other.level} ${other.day}`) && mostAtOnce([added, other]) > 1,
+            );
+            if (own < 0) break;
+            kept = kept.filter((_, at) => at !== own);
+          }
+          return [id, [...kept, added]];
         }),
       ),
     }));
@@ -159,12 +254,10 @@ export class PracticePage {
     const who = this.who();
     try {
       const drafts = this.drafts();
-      const changed = this.kids().filter(
-        (kid) => (drafts[kid.id] ?? []).join() !== kid.picks.map((pick) => pick.level).join(),
-      );
+      const changed = this.kids().filter((kid) => this.changed(kid));
       const answer = await this.api.setPractice(
         this.groupId(),
-        Object.fromEntries(changed.map((kid) => [kid.id, drafts[kid.id] ?? []])),
+        Object.fromEntries(changed.map((kid) => [kid.id, (drafts[kid.id] ?? []).map(choiceOf)])),
       );
       // What was changed while the save was on its way stays, for the next save.
       const newer = this.drafts();

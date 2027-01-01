@@ -4,7 +4,8 @@ import { french } from '../../core/french';
 /**
  * The privacy notice, for parents and teachers. It describes exactly what
  * `core/analytics` sends (docs/analytics.md) and what the accounts keep (migrations/,
- * docs/architecture/accounts.md): change them together.
+ * docs/architecture/accounts.md), and what a connected assistant gets to see
+ * (docs/architecture/assistants.md): change them together.
  */
 export interface PrivacySection {
   readonly heading: string;
@@ -26,7 +27,7 @@ const CONTACT = 'github.com/ChristopherPHolder/scoluna';
 
 const en: PrivacyText = {
   title: 'Privacy',
-  updated: 'Last updated: 24 December 2026',
+  updated: 'Last updated: 1 January 2027',
   intro:
     'Scoluna is a learning game for children, starting with maths. It has no adverts. Children can play as guests without any account; grown-ups can make a free account for a family or a classroom. This page explains which data the game handles and why.',
   back: 'Back to the adventure',
@@ -57,6 +58,21 @@ const en: PrivacyText = {
         'Signing in as a grown-up sets one cookie that only keeps the session open; it is needed for the account to work and is used for nothing else. We do not keep the IP address or browser of a session.',
         'The accounts are stored in Cloudflare D1 (see Hosting) for as long as the account exists. A grown-up can remove a child, delete a family or classroom, or delete the whole account at any time in the grown-ups’ area; the data on our server is then deleted straight away.',
         'To help when something goes wrong and to keep things tidy, the operator of Scoluna can see the names, email addresses and usernames, who is in which family or classroom, and how much and when a child last played. The operator can take someone out of a family or classroom, put them back, or delete an account, a child or a group.',
+      ],
+    },
+    {
+      heading: 'Connecting Claude or ChatGPT',
+      paragraphs: [
+        'A signed-in grown-up can connect an assistant, Claude (Anthropic) or ChatGPT (OpenAI), to plan levels and ask about progress. Nobody is connected unless the grown-up agrees to it on our page. Whenever the grown-up asks the assistant about Scoluna, our server then sends it what it needs for the answer:',
+      ],
+      list: [
+        'the names of the grown-up’s families and classrooms, and each child’s first name (with the first letter of the surname when two children share it), age and school year',
+        'what the children played, when and how it went, and which levels are planned',
+      ],
+      after: [
+        'If the grown-up allows it, the assistant may also plan levels, add children and change names. It never gets surnames, login cards, picture passwords, or the grown-up’s email address or password, and it cannot delete a child or a group.',
+        'Anthropic and OpenAI handle what they receive under their own privacy policies and for the grown-up’s account with them, also outside the EU. Teachers should first check what their school allows.',
+        'Our server keeps which assistant was connected, when, and what was allowed. Disconnecting it in the grown-ups’ area deletes this and ends its access straight away; what was said in the assistant stays there until it is deleted there. Legal basis: providing the connection the grown-up asked for (Art. 6(1)(b) GDPR).',
       ],
     },
     {
@@ -97,7 +113,7 @@ const en: PrivacyText = {
 
 const de: PrivacyText = {
   title: 'Datenschutz',
-  updated: 'Stand: 24. Dezember 2026',
+  updated: 'Stand: 1. Jänner 2027',
   intro:
     'Scoluna ist ein Lernspiel für Kinder, das mit Mathe beginnt. Es hat keine Werbung. Kinder können ohne Konto als Gast spielen; Erwachsene können ein kostenloses Konto für eine Familie oder eine Klasse anlegen. Diese Seite erklärt, welche Daten das Spiel verarbeitet und warum.',
   back: 'Zurück zum Abenteuer',
@@ -128,6 +144,21 @@ const de: PrivacyText = {
         'Die Anmeldung als Erwachsener setzt ein Cookie, das nur die Sitzung offen hält; es ist für das Konto nötig und wird für nichts anderes verwendet. IP-Adresse und Browser einer Sitzung speichern wir nicht.',
         'Die Konten werden in Cloudflare D1 gespeichert (siehe Hosting), solange das Konto besteht. Ein Erwachsener kann jederzeit im Bereich für Erwachsene ein Kind entfernen, eine Familie oder Klasse löschen oder das ganze Konto löschen; die Daten auf unserem Server werden dann sofort gelöscht.',
         'Um bei Problemen zu helfen und Ordnung zu halten, kann der Betreiber von Scoluna die Namen, E-Mail-Adressen und Benutzernamen sehen, wer in welcher Familie oder Klasse ist und wie viel und wann ein Kind zuletzt gespielt hat. Der Betreiber kann jemanden aus einer Familie oder Klasse herausnehmen, wieder hinzufügen oder ein Konto, ein Kind oder eine Gruppe löschen.',
+      ],
+    },
+    {
+      heading: 'Claude oder ChatGPT verbinden',
+      paragraphs: [
+        'Angemeldete Erwachsene können einen Assistenten verbinden, Claude (Anthropic) oder ChatGPT (OpenAI), um Levels zu planen und nach dem Fortschritt zu fragen. Verbunden wird nur, was der Erwachsene auf unserer Seite erlaubt. Fragt er den Assistenten dann etwas zu Scoluna, sendet unser Server ihm, was er für die Antwort braucht:',
+      ],
+      list: [
+        'die Namen der Familien und Klassen und von jedem Kind Vornamen (mit dem ersten Buchstaben des Nachnamens, wenn zwei Kinder gleich heißen), Alter und Schulstufe',
+        'was die Kinder wann gespielt haben, wie es ging und welche Levels geplant sind',
+      ],
+      after: [
+        'Wenn der Erwachsene es erlaubt, darf der Assistent auch Levels planen, Kinder hinzufügen und Namen ändern. Nachnamen, Anmeldekarten, Bilder-Passwörter sowie E-Mail-Adresse und Passwort des Erwachsenen bekommt er nie, und er kann kein Kind und keine Gruppe löschen.',
+        'Anthropic und OpenAI verarbeiten, was sie erhalten, nach ihren eigenen Datenschutzregeln und für das dortige Konto des Erwachsenen, auch außerhalb der EU. Lehrkräfte sollten zuerst klären, was ihre Schule erlaubt.',
+        'Unser Server speichert, welcher Assistent wann verbunden und was erlaubt wurde. Wer die Verbindung im Bereich für Erwachsene trennt, löscht das und beendet den Zugriff sofort; was im Assistenten geschrieben wurde, bleibt dort, bis es dort gelöscht wird. Rechtsgrundlage: die Bereitstellung der Verbindung, um die der Erwachsene gebeten hat (Art. 6 Abs. 1 lit. b DSGVO).',
       ],
     },
     {
@@ -168,7 +199,7 @@ const de: PrivacyText = {
 
 const es: PrivacyText = {
   title: 'Privacidad',
-  updated: 'Última actualización: 24 de diciembre de 2026',
+  updated: 'Última actualización: 1 de enero de 2027',
   intro:
     'Scoluna es un juego educativo para niños que empieza por las matemáticas. No tiene publicidad. Los niños pueden jugar como invitados sin ninguna cuenta; los adultos pueden crear una cuenta gratuita para una familia o una clase. Esta página explica qué datos maneja el juego y por qué.',
   back: 'Volver a la aventura',
@@ -199,6 +230,21 @@ const es: PrivacyText = {
         'Iniciar sesión como adulto crea una cookie que solo mantiene la sesión abierta; es necesaria para la cuenta y no se usa para nada más. No guardamos la dirección IP ni el navegador de una sesión.',
         'Las cuentas se guardan en Cloudflare D1 (ver Alojamiento) mientras exista la cuenta. Un adulto puede quitar a un niño, borrar una familia o clase, o borrar toda la cuenta en cualquier momento en el área para adultos; los datos de nuestro servidor se borran entonces de inmediato.',
         'Para ayudar cuando algo falla y mantener el orden, el responsable de Scoluna puede ver los nombres, los correos electrónicos y los nombres de usuario, quién está en cada familia o clase, y cuánto y cuándo jugó un niño por última vez. Puede sacar a alguien de una familia o clase, volver a añadirlo, o borrar una cuenta, un niño o un grupo.',
+      ],
+    },
+    {
+      heading: 'Conectar Claude o ChatGPT',
+      paragraphs: [
+        'Un adulto con sesión iniciada puede conectar un asistente, Claude (Anthropic) o ChatGPT (OpenAI), para planificar niveles y preguntar por el progreso. Nada se conecta sin que el adulto lo permita en nuestra página. Cuando pregunta al asistente por Scoluna, nuestro servidor le envía lo que necesita para responder:',
+      ],
+      list: [
+        'los nombres de las familias y clases del adulto y, de cada niño, el nombre de pila (con la inicial del apellido cuando dos niños se llaman igual), la edad y el curso',
+        'a qué han jugado los niños, cuándo y cómo les ha ido, y qué niveles están planificados',
+      ],
+      after: [
+        'Si el adulto lo permite, el asistente también puede planificar niveles, añadir niños y cambiar nombres. Nunca recibe apellidos, tarjetas de acceso, contraseñas de imágenes ni el correo o la contraseña del adulto, y no puede borrar a ningún niño ni grupo.',
+        'Anthropic y OpenAI tratan lo que reciben según sus propias políticas de privacidad y para la cuenta que el adulto tiene con ellos, también fuera de la UE. Los docentes deberían consultar antes qué permite su colegio.',
+        'Nuestro servidor guarda qué asistente se conectó, cuándo y qué se permitió. Al desconectarlo en el área para adultos, esto se borra y el acceso termina de inmediato; lo que se escribió en el asistente sigue allí hasta que se borre allí. Base jurídica: prestar la conexión que el adulto ha pedido (art. 6.1.b del RGPD).',
       ],
     },
     {
@@ -239,7 +285,7 @@ const es: PrivacyText = {
 
 const fr: PrivacyText = {
   title: 'Confidentialité',
-  updated: 'Dernière mise à jour : 24 décembre 2026',
+  updated: 'Dernière mise à jour : 1er janvier 2027',
   intro:
     'Scoluna est un jeu éducatif pour les enfants qui commence par les maths. Il n’a pas de publicité. Les enfants peuvent jouer en invité, sans aucun compte ; les adultes peuvent créer un compte gratuit pour une famille ou une classe. Cette page explique quelles données le jeu traite et pourquoi.',
   back: 'Retour à l’aventure',
@@ -270,6 +316,21 @@ const fr: PrivacyText = {
         'La connexion en tant qu’adulte dépose un cookie qui sert uniquement à garder la session ouverte ; il est nécessaire au compte et ne sert à rien d’autre. Nous ne conservons ni l’adresse IP ni le navigateur d’une session.',
         'Les comptes sont stockés dans Cloudflare D1 (voir Hébergement) tant que le compte existe. Un adulte peut à tout moment retirer un enfant, supprimer une famille ou une classe, ou supprimer tout le compte dans l’espace des adultes ; les données sur notre serveur sont alors supprimées immédiatement.',
         'Pour aider en cas de problème et garder de l’ordre, l’exploitant de Scoluna peut voir les noms, les adresses e-mail et les noms d’utilisateur, qui est dans quelle famille ou classe, ainsi que combien et quand un enfant a joué pour la dernière fois. Il peut retirer quelqu’un d’une famille ou d’une classe, l’y remettre, ou supprimer un compte, un enfant ou un groupe.',
+      ],
+    },
+    {
+      heading: 'Relier Claude ou ChatGPT',
+      paragraphs: [
+        'Un adulte connecté peut relier un assistant, Claude (Anthropic) ou ChatGPT (OpenAI), pour prévoir des niveaux et demander où en sont les enfants. Rien n’est relié sans que l’adulte l’autorise sur notre page. Quand il interroge l’assistant sur Scoluna, notre serveur lui envoie ce qu’il lui faut pour répondre :',
+      ],
+      list: [
+        'les noms des familles et des classes de l’adulte et, pour chaque enfant, le prénom (avec l’initiale du nom quand deux enfants ont le même prénom), l’âge et l’année scolaire',
+        'à quoi les enfants ont joué, quand et comment ça s’est passé, et les niveaux prévus',
+      ],
+      after: [
+        'Si l’adulte l’autorise, l’assistant peut aussi prévoir des niveaux, ajouter des enfants et changer des noms. Il ne reçoit jamais les noms de famille, les cartes de connexion, les mots de passe en images, ni l’adresse e-mail ou le mot de passe de l’adulte, et il ne peut supprimer ni enfant ni groupe.',
+        'Anthropic et OpenAI traitent ce qu’ils reçoivent selon leurs propres règles de confidentialité et pour le compte que l’adulte a chez eux, y compris hors de l’UE. Les enseignants devraient d’abord vérifier ce que leur école autorise.',
+        'Notre serveur conserve quel assistant a été relié, quand, et ce qui a été autorisé. Le déconnecter dans l’espace des adultes efface ces informations et met fin à l’accès immédiatement ; ce qui a été écrit dans l’assistant y reste jusqu’à sa suppression là-bas. Base juridique : la fourniture de la liaison demandée par l’adulte (art. 6, par. 1, point b du RGPD).',
       ],
     },
     {

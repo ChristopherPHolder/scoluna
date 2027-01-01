@@ -5,7 +5,7 @@ export type LevelBests = Signal<Readonly<Record<string, number>>>;
 
 /**
  * Every game's best points, for the games hub's level cards. The games own their score stores,
- * so the app collects them (`provideLevelBests` in `game-catalog.ts`) and the hub reads them
+ * so the app collects them (`provideLevelBests` in `game-bests.ts`) and the hub reads them
  * here without importing a game.
  */
 export const LEVEL_BESTS = new InjectionToken<readonly LevelBests[]>('Best points per level');

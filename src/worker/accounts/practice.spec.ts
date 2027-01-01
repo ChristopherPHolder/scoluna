@@ -98,6 +98,43 @@ describe('Practise this week', () => {
     expect((await look())[2].picks).toEqual([]);
   });
 
+  it('takes a level for a later day, and again what it said itself', async () => {
+    const { h, mia, pick, look } = await setUp();
+    const from = new Date(h.now + 3 * DAY).toISOString();
+    await pick({ [mia.id]: ['clock-1', { level: 'clock-2', from }] });
+    const [now, later] = (await look())[2].picks;
+    expect(now).toMatchObject({ level: 'clock-1', from: new Date(h.now).toISOString() });
+    expect(later).toMatchObject({
+      level: 'clock-2',
+      from,
+      until: new Date(h.now + 10 * DAY).toISOString(),
+    });
+    h.advance(DAY);
+    await pick({ [mia.id]: [now, later] });
+    expect((await look())[2].picks).toEqual([now, later]);
+  });
+
+  it('fits a month of days, but only six at once and nothing far away', async () => {
+    const { h, mia, pick, look } = await setUp();
+    const at = (day: number, level = `clock-${(day % 9) + 1}`) => ({
+      level,
+      from: new Date(h.now + day * DAY).toISOString(),
+    });
+    const month = Array.from({ length: 24 }, (_, n) => at(n * 2));
+    expect((await pick({ [mia.id]: month })).status).toBe(200);
+    expect((await look())[2].picks).toHaveLength(24);
+    const week = Array.from({ length: 7 }, (_, n) => at(n));
+    for (const [levels, error] of [
+      [week, 'too_many_levels'],
+      [Array.from({ length: 61 }, (_, n) => at(n)), 'too_many_levels'],
+      [[at(61)], 'too_far_ahead'],
+      [[{ level: 'clock-1', from: 'soon' }], 'invalid_from'],
+      [[{ from: at(1).from }], 'invalid_level'],
+    ] as const)
+      expect(await pick({ [mia.id]: levels })).toMatchObject({ status: 400, body: { error } });
+    expect((await look())[2].picks).toHaveLength(24);
+  });
+
   it('keeps a family’s picks and a class’s apart', async () => {
     const { h, mia, pick, look, make } = await setUp();
     const papa = await h.signUp('Papa', 'papa@example.com');

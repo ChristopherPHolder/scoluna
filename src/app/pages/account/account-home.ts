@@ -11,6 +11,7 @@ import { Players } from '../../core/players/players';
 import { defaultAvatar } from '../../core/players/player-colours';
 import { loadable } from '../../shared/loadable';
 import { accountTranslator, errorMessage } from './account-text';
+import { assistantsTranslator } from './assistants-text';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { AvatarPicturePipe } from '../../shared/three/hero/avatar-picture.pipe';
 
@@ -141,6 +142,13 @@ import { AvatarPicturePipe } from '../../shared/three/hero/avatar-picture.pipe';
         >
       </section>
     }
+    <section class="panel" aria-labelledby="assistants-title">
+      <h2 id="assistants-title">{{ a('homeTitle') }}</h2>
+      <p>{{ a('homeHelp') }}</p>
+      <a class="button secondary small" routerLink="/account/assistants"
+        ><ui-icon kind="arrow" />{{ a('homeOpen') }}</a
+      >
+    </section>
     <section class="panel" aria-labelledby="join-title">
       <h2 id="join-title">{{ t('joinTitle') }}</h2>
       <p class="help">{{ t('joinHelp') }}</p>
@@ -333,6 +341,7 @@ import { AvatarPicturePipe } from '../../shared/three/hero/avatar-picture.pipe';
 })
 export class AccountHome {
   protected readonly t = accountTranslator();
+  protected readonly a = assistantsTranslator();
   protected readonly grownUps = inject(GrownUps);
   private readonly api = inject(GrownUpApi);
   private readonly router = inject(Router);

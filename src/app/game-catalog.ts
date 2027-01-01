@@ -1,34 +1,5 @@
-import { inject, Provider } from '@angular/core';
 import { World } from './core/catalog';
-import { LEVEL_BESTS } from './core/level-bests';
-import { CrocodileScores } from './pages/crocodile/crocodile-scores';
-import { LockScores } from './pages/treasure-lock/lock-scores';
-import { PotionScores } from './pages/potions/potion-scores';
-import { BakeryScores } from './pages/bakery/bakery-scores';
-import { DrumScores } from './pages/drums/drum-scores';
-import { StarScores } from './pages/star-catcher/star-scores';
-import { FireworkScores } from './pages/fireworks/firework-scores';
-import { GondolaScores } from './pages/gondola/gondola-scores';
-import { MeadowScores } from './pages/meadow/meadow-scores';
-import { PicnicScores } from './pages/picnic/picnic-scores';
-import { GlassScores } from './pages/glass/glass-scores';
-import { ScalesScores } from './pages/scales/scales-scores';
-import { MarketScores } from './pages/market/market-scores';
-import { ClockScores } from './pages/clock/clock-scores';
-import { MineScores } from './pages/mine/mine-scores';
-import { GardenScores } from './pages/garden/garden-scores';
-import { BridgeScores } from './pages/bridge/bridge-scores';
-import { WeaverScores } from './pages/weaver/weaver-scores';
-import { FairScores } from './pages/fair/fair-scores';
-import { PastureScores } from './pages/pasture/pasture-scores';
-import { SuitcaseScores } from './pages/suitcase/suitcase-scores';
-import { CalendarScores } from './pages/calendar/calendar-scores';
-import { PostScores } from './pages/post/post-scores';
-import { ExpressScores } from './pages/express/express-scores';
 import { ferryLevels } from './pages/ferry/ferry-cards';
-import { FerryScores } from './pages/ferry/ferry-scores';
-import { LakeScores } from './pages/lake/lake-scores';
-import { TheatreScores } from './pages/theatre/theatre-scores';
 import { practiceLevels } from './core/practice';
 import { comparisonLevels } from './pages/crocodile/comparison-levels';
 import { raceLevelEntries } from './pages/unicorn-race/race-levels';
@@ -44,7 +15,6 @@ import { picnicLevels } from './pages/picnic/picnic-stages';
 import { glassLevels } from './pages/glass/glass-levels';
 import { scalesLevels } from './pages/scales/scales-cards';
 import { duelLevels } from './pages/dragon-duel/duel-levels';
-import { DuelScores } from './pages/dragon-duel/duel-scores';
 import { mineCatalog } from './pages/mine/mine-levels';
 import { gardenLevels } from './pages/garden/garden-cards';
 import { bridgeLevels } from './pages/bridge/bridge-cards';
@@ -56,59 +26,32 @@ import { calendarLevels } from './pages/calendar/calendar-levels';
 import { postLevels } from './pages/post/post-levels';
 import { expressLevels } from './pages/express/express-levels';
 import { carpetLevels } from './pages/carpet/carpet-cards';
-import { CarpetScores } from './pages/carpet/carpet-scores';
 import { diveLevels } from './pages/dive/dive-cards';
-import { DiveScores } from './pages/dive/dive-scores';
 import { turtleLevels } from './pages/turtle/turtle-cards';
-import { TurtleScores } from './pages/turtle/turtle-scores';
 import { jamLevels } from './pages/jam/jam-cards';
-import { JamScores } from './pages/jam/jam-scores';
 import { washLevels } from './pages/wash/wash-levels';
-import { WashScores } from './pages/wash/wash-scores';
 import { awakeLevels } from './pages/awake/awake-levels';
-import { AwakeScores } from './pages/awake/awake-scores';
 import { planetsLevels } from './pages/planets/planets-cards';
-import { PlanetsScores } from './pages/planets/planets-scores';
 import { globeLevels } from './pages/globe/globe-levels';
-import { GlobeScores } from './pages/globe/globe-scores';
 import { robotsLevels } from './pages/robots/robots-cards';
-import { RobotsScores } from './pages/robots/robots-scores';
 import { digLevels } from './pages/dig/dig-cards';
-import { DigScores } from './pages/dig/dig-scores';
 import { nutsLevels } from './pages/nuts/nuts-cards';
-import { NutsScores } from './pages/nuts/nuts-scores';
 import { ballLevels } from './pages/ball/ball-cards';
-import { BallScores } from './pages/ball/ball-scores';
 import { pickyLevels } from './pages/picky/picky-cards';
-import { PickyScores } from './pages/picky/picky-scores';
 import { popupLevels } from './pages/popup/popup-levels';
-import { PopupScores } from './pages/popup/popup-scores';
 import { xrayLevels } from './pages/xray/xray-levels';
-import { XrayScores } from './pages/xray/xray-scores';
 import { wildLevels } from './pages/wild/wild-cards';
-import { WildScores } from './pages/wild/wild-scores';
 import { voltLevels } from './pages/volt/volt-levels';
-import { VoltScores } from './pages/volt/volt-scores';
 import { cogLevels } from './pages/cogs/cog-levels';
-import { CogScores } from './pages/cogs/cog-scores';
 import { tubLevels } from './pages/tub/tub-levels';
-import { TubScores } from './pages/tub/tub-scores';
 import { rayLevels } from './pages/ray/ray-cards';
-import { RayScores } from './pages/ray/ray-scores';
 import { paintLevels } from './pages/paint/paint-levels';
-import { PaintScores } from './pages/paint/paint-scores';
 import { mazeLevels } from './pages/maze/maze-levels';
-import { MazeScores } from './pages/maze/maze-scores';
 import { agentLevels } from './pages/agent/agent-levels';
-import { AgentScores } from './pages/agent/agent-scores';
 import { farmLevels } from './pages/farm/farm-cards';
-import { FarmScores } from './pages/farm/farm-scores';
 import { hotelLevels } from './pages/hotel/hotel-levels';
-import { HotelScores } from './pages/hotel/hotel-scores';
 import { museumLevels } from './pages/museum/museum-levels';
-import { MuseumScores } from './pages/museum/museum-scores';
 import { snowLevels } from './pages/snow/snow-cards';
-import { SnowScores } from './pages/snow/snow-scores';
 import { lakeLevels } from './pages/lake/lake-levels';
 import { theatreLevels } from './pages/theatre/theatre-levels';
 import { marketLevels } from './pages/market/market-cards';
@@ -117,7 +60,9 @@ import { schoolbookLevels } from './core/schoolbook/schoolbook';
 
 /**
  * The composition root of the content: every world, chapter and level, assembled from the level
- * lists each game owns. `app.config.ts` provides it as `WORLD_CATALOG`.
+ * lists each game owns. `app.config.ts` provides it as `WORLD_CATALOG`. The Worker reads it too
+ * (`src/worker/assistant`), so it stays free of components and services; every game's best points
+ * are in `game-bests.ts`.
  */
 // World, chapter and level IDs are part of saved progress and bookmarks; keep them stable.
 // A world says what kind of game its games are (issue #939): the map, the list and the search all
@@ -668,67 +613,3 @@ export const worlds: readonly World[] = [
     ],
   },
 ];
-
-/** Gives the games hub every game's best points per level as `LEVEL_BESTS`. */
-export function provideLevelBests(): Provider {
-  return {
-    provide: LEVEL_BESTS,
-    useFactory: () => [
-      inject(CrocodileScores).best,
-      inject(LockScores).best,
-      inject(PotionScores).best,
-      inject(BakeryScores).best,
-      inject(DrumScores).best,
-      inject(StarScores).best,
-      inject(FireworkScores).best,
-      inject(GondolaScores).best,
-      inject(MeadowScores).best,
-      inject(PicnicScores).best,
-      inject(GlassScores).best,
-      inject(ScalesScores).best,
-      inject(MarketScores).best,
-      inject(ClockScores).best,
-      inject(MineScores).best,
-      inject(GardenScores).best,
-      inject(BridgeScores).best,
-      inject(WeaverScores).best,
-      inject(FairScores).best,
-      inject(PastureScores).best,
-      inject(SuitcaseScores).best,
-      inject(TheatreScores).best,
-      inject(PostScores).best,
-      inject(ExpressScores).best,
-      inject(LakeScores).best,
-      inject(FerryScores).best,
-      inject(CarpetScores).best,
-      inject(DiveScores).best,
-      inject(TurtleScores).best,
-      inject(JamScores).best,
-      inject(WashScores).best,
-      inject(AwakeScores).best,
-      inject(PlanetsScores).best,
-      inject(GlobeScores).best,
-      inject(RobotsScores).best,
-      inject(DigScores).best,
-      inject(SnowScores).best,
-      inject(NutsScores).best,
-      inject(BallScores).best,
-      inject(PickyScores).best,
-      inject(PopupScores).best,
-      inject(XrayScores).best,
-      inject(WildScores).best,
-      inject(VoltScores).best,
-      inject(HotelScores).best,
-      inject(PaintScores).best,
-      inject(MazeScores).best,
-      inject(FarmScores).best,
-      inject(AgentScores).best,
-      inject(RayScores).best,
-      inject(CogScores).best,
-      inject(TubScores).best,
-      inject(MuseumScores).best,
-      inject(CalendarScores).best,
-      inject(DuelScores).best,
-    ],
-  };
-}

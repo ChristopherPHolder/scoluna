@@ -75,7 +75,8 @@ export default defineConfig(({ mode }) => ({
                   message: "Import the design system from '@feenland/ui', not by path.",
                 },
                 {
-                  regex: '/pages/|^\\.\\./(\\.\\./)*(app|app\\.config|app\\.routes|game-catalog)$',
+                  regex:
+                    '/pages/|^\\.\\./(\\.\\./)*(app|app\\.config|app\\.routes|game-catalog|game-bests)$',
                   message:
                     'core and shared must not import a page or the app root; pass it in or provide it from app.config.ts.',
                 },

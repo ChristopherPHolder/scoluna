@@ -140,11 +140,24 @@ export interface KidPractice {
   readonly name: string;
   readonly picks: readonly {
     readonly level: string;
+    /** When it was picked, or the day it starts. */
+    readonly from: string;
     /** The day it quietly disappears. */
     readonly until: string;
     /** Played since it was picked. */
     readonly played: boolean;
   }[];
+}
+
+/** A level from now on, or one that starts on a day (or started then, and stays as it is). */
+export type LevelChoice = string | { readonly level: string; readonly from: string };
+
+/** An assistant such as Claude that this grown-up connected (issue #944). */
+export interface ConnectedAssistant {
+  readonly id: string;
+  readonly name: string;
+  readonly scopes: readonly string[];
+  readonly since: string;
 }
 
 export interface PlayerExport {
@@ -229,10 +242,31 @@ export class GrownUpApi {
   }
 
   /** Levels per kid id; a kid who is not named keeps theirs. */
-  setPractice(groupId: string, kids: Readonly<Record<string, readonly string[]>>) {
+  setPractice(groupId: string, kids: Readonly<Record<string, readonly LevelChoice[]>>) {
     return accountsFetch<{ kids: KidPractice[] }>('PUT', path`/api/groups/${groupId}/practice`, {
       kids,
     }).then((body) => body.kids);
+  }
+
+  assistants() {
+    return accountsFetch<{ assistants: ConnectedAssistant[] }>('GET', '/api/assistants').then(
+      (body) => body.assistants,
+    );
+  }
+
+  disconnectAssistant(id: string) {
+    return accountsFetch<void>('DELETE', path`/api/assistants/${id}`);
+  }
+
+  /**
+   * Answers an assistant that asks to connect. `query` is the signed query of the connect page,
+   * as it came; the answer is where the browser goes next.
+   */
+  answerAssistant(query: string, answer: { readonly accept: boolean; readonly scope?: string }) {
+    return accountsFetch<{ url: string }>('POST', '/api/auth/oauth2/consent', {
+      ...answer,
+      oauth_query: query,
+    }).then((body) => body.url);
   }
 
   updateKid(kidId: string, change: KidChange) {

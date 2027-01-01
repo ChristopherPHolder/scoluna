@@ -24,7 +24,7 @@ import {
   type Gender,
   type GroupKind,
 } from '../../app/core/accounts/accounts-api';
-import { MAX_PICKS, PICK_LEVEL } from '../../app/core/accounts/practice-picks';
+import { MAX_PLANNED, PICK_LEVEL, type PickWish } from '../../app/core/accounts/practice-picks';
 import { badRequest, isObject } from './http';
 import { isPattern, type Pattern } from './patterns';
 import { isUsername } from './usernames';
@@ -390,10 +390,11 @@ export function parsePlayEvents(body: Record<string, unknown>, now: number): Pla
 }
 
 /**
- * `{ kids: { <kid id>: [<level id>, …] } }`: the levels to practise this week, per kid. A level
- * named twice counts once; the app knows which levels exist.
+ * `{ kids: { <kid id>: [<level id> or { level, from }, …] } }`: the levels to practise, per kid,
+ * from now on or from a day. A level named twice for a day counts once; the app knows which
+ * levels exist.
  */
-export function parsePracticeChange(body: Record<string, unknown>): Map<string, string[]> {
+export function parsePracticeChange(body: Record<string, unknown>): Map<string, PickWish[]> {
   const { kids } = body;
   if (!isObject(kids)) throw badRequest('invalid_kids');
   const entries = Object.entries(kids);
@@ -402,14 +403,28 @@ export function parsePracticeChange(body: Record<string, unknown>): Map<string, 
     entries.map(([id, levels]) => {
       if (!isUuid(id)) throw badRequest('invalid_id');
       if (!Array.isArray(levels)) throw badRequest('invalid_levels');
-      const unique = [...new Set(levels as unknown[])].map((level) => {
-        if (typeof level !== 'string' || !LEVEL_ID.test(level)) throw badRequest('invalid_level');
-        return level;
-      });
-      if (unique.length > MAX_PICKS) throw badRequest('too_many_levels');
-      return [id, unique];
+      if (levels.length > MAX_PLANNED) throw badRequest('too_many_levels');
+      const wishes = (levels as unknown[]).map(parsePickWish);
+      const seen = new Set<string>();
+      return [
+        id,
+        wishes.filter(({ level, from }) => {
+          const key = `${level} ${from}`;
+          return !seen.has(key) && seen.add(key);
+        }),
+      ];
     }),
   );
+}
+
+/** A level id, or `{ level, from }` for one that starts on a day, or that started then. */
+function parsePickWish(value: unknown): PickWish {
+  const { level, from } = isObject(value) ? value : { level: value, from: undefined };
+  if (typeof level !== 'string' || !LEVEL_ID.test(level)) throw badRequest('invalid_level');
+  if (from === undefined) return { level };
+  const start = typeof from === 'string' ? Date.parse(from) : NaN;
+  if (Number.isNaN(start)) throw badRequest('invalid_from');
+  return { level, from: start };
 }
 
 /** Best stars per level (1–3) from a synced progress save; anything else in it is dropped. */

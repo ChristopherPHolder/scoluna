@@ -30,16 +30,18 @@ export class Picks {
     return fresh === undefined ? this.stored() : parsePicksText(fresh);
   });
 
-  /** This week's picks, oldest first. A family and a class may pick the same level: it is one. */
+  /**
+   * The picks that wait now, those of the latest day first, so a plan for Tuesday comes before
+   * what was left on Monday. A family and a class may pick the same level: it is one.
+   */
   active(now: Date = new Date()): readonly Pick[] {
     const latest = new Map<string, number>();
     for (const pick of this.all())
       if (isActive(pick, now.getTime()) && findLevel(this.catalog, pick.level))
         latest.set(pick.level, Math.max(pick.at, latest.get(pick.level) ?? 0));
-    return [...latest].map(([levelId, at]) => ({
-      levelId,
-      played: (this.played()[levelId] ?? 0) >= at,
-    }));
+    return [...latest]
+      .sort(([, a], [, b]) => dayOf(b) - dayOf(a))
+      .map(([levelId, at]) => ({ levelId, played: (this.played()[levelId] ?? 0) >= at }));
   }
 
   /** The picks still to play. */
@@ -60,6 +62,9 @@ export class Picks {
     this.played.set({ ...Object.fromEntries(kept), [levelId]: now.getTime() });
   }
 }
+
+/** The start of the day where the child is. */
+const dayOf = (at: number) => new Date(at).setHours(0, 0, 0, 0);
 
 function parsePlayed(stored: unknown): Played {
   if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return {};
