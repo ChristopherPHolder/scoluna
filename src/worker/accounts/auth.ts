@@ -1,4 +1,4 @@
-import { betterAuth } from 'better-auth';
+import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import type { D1Database } from './db';
 
 /**
@@ -17,8 +17,9 @@ export interface AuthEnv {
 export const AUTH_BASE_PATH = '/api/auth';
 export const MIN_PASSWORD_LENGTH = 8;
 
-export function createAuth(env: AuthEnv, origin: string, secret: string) {
-  return betterAuth({
+/** What every Better Auth here shares; `../assistant/oauth.ts` adds the sign-in for assistants. */
+export function authOptions(env: AuthEnv, origin: string, secret: string) {
+  return {
     appName: 'Scoluna',
     database: env.ACCOUNTS,
     secret,
@@ -41,13 +42,16 @@ export function createAuth(env: AuthEnv, origin: string, secret: string) {
       session: {
         create: {
           // Collect as little as possible: sessions keep no IP address or user agent.
-          before: (session) =>
+          before: (session: Record<string, unknown>) =>
             Promise.resolve({ data: { ...session, ipAddress: null, userAgent: null } }),
         },
       },
     },
-    plugins: [],
-  });
+  } satisfies BetterAuthOptions;
+}
+
+export function createAuth(env: AuthEnv, origin: string, secret: string) {
+  return betterAuth(authOptions(env, origin, secret));
 }
 
 export type Auth = ReturnType<typeof createAuth>;

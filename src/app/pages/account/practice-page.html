@@ -27,6 +27,17 @@
     </fieldset>
   }
 
+  <div class="field when">
+    <label for="pick-day">{{ p('when') }}</label>
+    <select id="pick-day" (change)="day.set(value($event))">
+      @for (option of days(); track option.day) {
+        <option [value]="option.day" [selected]="option.day === day()">
+          {{ dayName(option.day) }}{{ option.picked ? ' (' + option.picked + ')' : '' }}
+        </option>
+      }
+    </select>
+  </div>
+
   <section class="panel chosen" aria-labelledby="chosen-title">
     <h2 id="chosen-title">{{ p('picked', { n: selected().length, total }) }}</h2>
     @if (selected().length) {
@@ -127,7 +138,9 @@
       {{ p(busy() ? 'saving' : 'save') }}
     </button>
     <strong aria-hidden="true">{{ p('picked', { n: selected().length, total }) }}</strong>
-    <span role="status">{{ saved() && !dirty() ? p('saved') : full() ? p('full') : '' }}</span>
+    <span role="status">{{
+      saved() && !dirty() ? p(day() ? 'savedLater' : 'saved') : full() ? p('full') : ''
+    }}</span>
   </div>
 
   <section class="panel" aria-labelledby="played-title">
@@ -140,7 +153,7 @@
             <li>
               <h3>{{ kid.name }}</h3>
               <ul>
-                @for (pick of kid.picks; track pick.level) {
+                @for (pick of kid.picks; track pick.level + pick.from) {
                   <li [class.is-played]="pick.played">
                     <span class="mark" aria-hidden="true">
                       @if (pick.played) {
@@ -154,7 +167,9 @@
                         {{
                           pick.played
                             ? p('played')
-                            : p('waiting') + ', ' + p('until', { date: date(pick.until) })
+                            : isPlanned(pick.from)
+                              ? p('starts', { date: date(pick.from) })
+                              : p('waiting') + ', ' + p('until', { date: date(pick.until) })
                         }}</small
                       ></span
                     >

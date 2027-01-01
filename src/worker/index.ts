@@ -5,6 +5,7 @@ import {
   USAGE_ENDPOINT,
   type UsageBatch,
 } from '../app/core/analytics/usage-events';
+import { ASSISTANT_PATH } from '../app/core/accounts/assistants';
 import { AUTH_BASE_PATH, createAuth } from './accounts/auth';
 import { ADMIN_ACCESS_PATH, handleAdminAccess } from './admin/admin-access';
 import { handleAdminPeople, isAdminPeoplePath } from './admin/admin-people';
@@ -17,7 +18,7 @@ import { firstToday } from './daily-visitors';
 
 /**
  * The app's Worker. Static files never reach it: `run_worker_first` in wrangler.jsonc sends only
- * `/api/*` here, so everything else is served as before.
+ * `/api/*`, `/mcp` and two discovery paths here, so everything else is served as before.
  *
  * `/api/auth/*` is Better Auth (grown-up sign-up, sign-in, sessions) and the rest of `/api/*` is
  * the accounts API in ./accounts (docs/architecture/accounts.md).
@@ -26,6 +27,10 @@ import { firstToday } from './daily-visitors';
  * everyone else it is an unknown path. So is `/api/admin/people`, where the owner looks after
  * accounts, families and classrooms (docs/architecture/admin.md). `GET /api/admin/access` tells
  * the account page whether to offer them (issue #608).
+ *
+ * `/mcp` is where a connected assistant such as Claude or ChatGPT works for a grown-up, and the
+ * OAuth paths are its way in (./assistant, docs/architecture/assistants.md, issue #944). Their code
+ * loads only when it is asked for: it holds every level of the app.
  *
  * `POST /api/events` stores the app's anonymous usage events in Workers Analytics Engine
  * (docs/analytics.md). It stores no IP address and no user agent: it adds only the country
@@ -53,6 +58,13 @@ export interface Env {
   /** Reads Analytics Engine for the usage dashboard (Account Analytics: Read; a Worker secret). */
   readonly CLOUDFLARE_ANALYTICS_TOKEN?: string;
 }
+
+/**
+ * The paths of an assistant's sign-in, and no others: the plugin could also manage clients, which
+ * nobody needs. All other `/api/auth/*` stays with `handleAuth`.
+ */
+const ASSISTANT_AUTH =
+  /^\/(?:api\/auth\/(?:oauth2\/(?:authorize|consent|token|revoke|introspect)$|\.well-known\/|jwks$)|\.well-known\/oauth-(?:protected-resource|authorization-server)(?:\/|$))/;
 
 type CloudflareRequest = Request & { readonly cf?: { readonly country?: unknown } };
 
@@ -155,6 +167,18 @@ export async function handleEvents(request: CloudflareRequest, env: Env): Promis
   return new Response(null, { status: 204 });
 }
 
+/** A connected assistant's requests, and its sign-in. Null for any other path. */
+async function handleAssistant(request: Request, env: Env): Promise<Response | null> {
+  const { pathname, origin } = new URL(request.url);
+  const signsIn = ASSISTANT_AUTH.test(pathname);
+  if (!signsIn && pathname !== ASSISTANT_PATH) return null;
+  const secret = env.BETTER_AUTH_SECRET;
+  if (!env.ACCOUNTS || !secret) return errorResponse(new ApiError(503, 'accounts_unavailable'));
+  const { createAssistantAuth, handleMcp } = await import('./assistant/assistant');
+  const auth = createAssistantAuth({ ACCOUNTS: env.ACCOUNTS }, origin, secret);
+  return signsIn ? auth.handler(request) : handleMcp(request, auth, env.ACCOUNTS);
+}
+
 /** Better Auth at `/api/auth/*`, for this request's origin. */
 export async function handleAuth(request: Request, env: Env): Promise<Response> {
   const secret = env.BETTER_AUTH_SECRET;
@@ -170,6 +194,8 @@ export default {
     if (pathname === ADMIN_USAGE_PATH) return handleAdminUsage(request, env);
     if (pathname === ADMIN_ACCESS_PATH) return handleAdminAccess(request, env);
     if (isAdminPeoplePath(pathname)) return handleAdminPeople(request, env);
+    const assistant = await handleAssistant(request, env);
+    if (assistant) return assistant;
     if (pathname === AUTH_BASE_PATH || pathname.startsWith(`${AUTH_BASE_PATH}/`)) {
       return handleAuth(request, env);
     }

@@ -50,6 +50,9 @@ h3 {
   border-color: var(--pink);
   background: var(--pink-ground);
 }
+.when {
+  max-width: 420px;
+}
 .who .help {
   flex-basis: 100%;
 }

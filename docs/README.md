@@ -18,6 +18,7 @@
 - [Loading](architecture/loading.md): what a child sees during every wait, the cover over a 3D scene, clocks that wait, and what is fetched ahead of the tap.
 - [Game audio](architecture/audio.md): what the music should be, how to write a score for a new game, how to hear and measure it, and sound effects.
 - [Accounts API](architecture/accounts.md): grown-up accounts with Better Auth, families and classrooms, children's usernames and pattern locks, player tokens, save sync, play history and overviews on D1.
+- [Assistants](architecture/assistants.md): how a parent or teacher connects Claude or ChatGPT, the sign-in, every tool, and what an assistant never sees.
 - [People admin](architecture/admin.md): the owner's private pages to find accounts, take people out of families and classes, and delete them.
 - [Rewards](rewards.md): what a child collects outside the games, the rules every reward keeps, the dragon hatchery and mixed eggs.
 - [Anonymous usage statistics](analytics.md): what the app counts without a consent banner, the Worker that stores it, the privacy rules and `vp run stats`.

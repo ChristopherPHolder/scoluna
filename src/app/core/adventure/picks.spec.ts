@@ -2,7 +2,14 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vite-plus/test';
 import { worlds } from '../../game-catalog';
-import { ownPicks, parsePicks, PICKS_KEY } from '../accounts/practice-picks';
+import {
+  isActive,
+  isOpen,
+  mostAtOnce,
+  ownPicks,
+  parsePicks,
+  PICKS_KEY,
+} from '../accounts/practice-picks';
 import { SavesSync } from '../accounts/saves-sync';
 import { WORLD_CATALOG } from '../catalog';
 import { AdventureStore } from './adventure-store';
@@ -121,10 +128,44 @@ describe('practice picks', () => {
       { level: 'b', by: 'class', at: 100 },
       { level: 'c', by: 'class', at: 100 },
     ];
-    expect(ownPicks(before, 'class', ['c', 'd'], 200)).toEqual([
+    expect(ownPicks(before, 'class', [{ level: 'c' }, { level: 'd' }], 200)).toEqual([
       before[2],
       { level: 'd', by: 'class', at: 200 },
     ]);
+  });
+
+  it('plans a level for a later day, and the same one again for another', () => {
+    const now = 100 * DAY;
+    const planned = ownPicks(
+      [{ level: 'a', by: 'class', at: now - DAY }],
+      'class',
+      [
+        { level: 'a', from: now - DAY },
+        { level: 'a', from: now + 7 * DAY },
+        { level: 'b', from: now + DAY, days: 2 },
+        { level: 'b', from: now + DAY },
+        { level: 'c', from: now - DAY },
+      ],
+      now,
+    );
+    expect(planned).toEqual([
+      { level: 'a', by: 'class', at: now - DAY },
+      { level: 'a', by: 'class', at: now + 7 * DAY },
+      { level: 'b', by: 'class', at: now + DAY, days: 2 },
+      { level: 'c', by: 'class', at: now },
+    ]);
+    const [, later, short] = planned;
+    expect(isActive(later!, now)).toBe(false);
+    expect(isActive(later!, now + 7 * DAY)).toBe(true);
+    expect(isOpen(short!, now + 3 * DAY - 1)).toBe(true);
+    expect(isOpen(short!, now + 3 * DAY)).toBe(false);
+  });
+
+  it('counts how many wait on the fullest day', () => {
+    const at = (day: number, days?: number) => ({ at: day * DAY, days });
+    expect(mostAtOnce([])).toBe(0);
+    expect(mostAtOnce([at(0), at(3), at(7)])).toBe(2);
+    expect(mostAtOnce([at(0, 1), at(1, 1), at(2, 1)])).toBe(1);
   });
 });
 

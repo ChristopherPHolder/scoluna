@@ -19,7 +19,7 @@ src/app/core           domain and services: catalog, progress, results, locale, 
 | `shared`       | Smart widgets reused across pages; wires `@feenland/ui` to `core` | `core`, `@feenland/ui`           |
 | `pages/<game>` | One feature. Everything only this game uses stays in its folder.  | `shared`, `core`, `@feenland/ui` |
 
-`src/app` itself (`app.config.ts`, `app.routes.ts`, `game-catalog.ts`) is the composition root
+`src/app` itself (`app.config.ts`, `app.routes.ts`, `game-catalog.ts`, `game-bests.ts`) is the composition root
 above all layers: it assembles the games' level lists into the catalog and provides it to core
 as `WORLD_CATALOG`. Lint keeps `core` and `shared` from importing a page or the app root.
 
