@@ -5,8 +5,7 @@ import { LocaleService } from '../../core/locale';
 @Component({
   selector: 'app-book-pages',
   template: `@for (word of words(); track $index) {
-    <span>{{ word }}</span
-    >{{ $last ? '' : ' ' }}
+    <span>{{ word }}</span>
   }`,
   styles: `
     span {
@@ -17,7 +16,8 @@ import { LocaleService } from '../../core/locale';
 export class BookPages {
   private readonly i = inject(LocaleService);
   readonly pages = input.required<string>();
-  protected readonly words = computed(() =>
-    this.i.t('bookPages', { pages: this.pages() }).split(' '),
+  /** Each word keeps the space after it: the line may break there, never inside a word. */
+  protected readonly words = computed(
+    () => this.i.t('bookPages', { pages: this.pages() }).match(/\S+\s*/g) ?? [],
   );
 }
